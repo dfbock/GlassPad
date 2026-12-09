@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>top-level-items</key>
+	<array>
+		<dict>
+			<key>query-specification</key>
+			<dict>
+				<key>query</key>
+				<string>text</string>
+				<key>scope</key>
+				<dict>
+					<key>named-scopes</key>
+					<array/>
+					<key>type</key>
+					<string>scope-chooser-compound-scope</string>
+					<key>workspace-location-predicates</key>
+					<array>
+						<dict>
+							<key>path-components</key>
+							<array>
+								<string>GlassPad.xcodeproj</string>
+							</array>
+							<key>rule</key>
+							<string>workspace-location</string>
+						</dict>
+					</array>
+				</dict>
+				<key>term</key>
+				<dict>
+					<key>text</key>
+					<string>toggle</string>
+				</dict>
+			</dict>
+			<key>type</key>
+			<string>batch-find-query</string>
+		</dict>
+		<dict>
+			<key>destination</key>
+			<dict>
+				<key>location-parameters</key>
+				<dict>
+					<key>EndingColumnNumber</key>
+					<string>0</string>
+					<key>EndingLineNumber</key>
+					<string>212</string>
+					<key>StartingColumnNumber</key>
+					<string>0</string>
+					<key>StartingLineNumber</key>
+					<string>211</string>
+					<key>Timestamp</key>
+					<string>782708397.888801</string>
+				</dict>
+				<key>rebasable-url</key>
+				<dict>
+					<key>base</key>
+					<string>workspace</string>
+					<key>payload</key>
+					<dict>
+						<key>relative-path</key>
+						<string>GlassPad/Launcher Grid/AppLauncherModel.swift</string>
+					</dict>
+				</dict>
+			</dict>
+			<key>text-context</key>
+			<dict>
+				<key>focused</key>
+				<string>    func persistStore() {
+</string>
+				<key>leading</key>
+				<string>    }
+    
+</string>
+				<key>trailing</key>
+				<string>        let store = LauncherStore(apps: apps, mostUsedIDs: mostUsedIDs, version: 1)
+        DispatchQueue.global(qos: .utility).async {
+            if let data = try? JSONEncoder().encode(store) {
+</string>
+			</dict>
+			<key>type</key>
+			<string>bookmark</string>
+		</dict>
+		<dict>
+			<key>destination</key>
+			<dict>
+				<key>location-parameters</key>
+				<dict>
+					<key>EndingColumnNumber</key>
+					<string>5</string>
+					<key>EndingLineNumber</key>
+					<string>108</string>
+					<key>StartingColumnNumber</key>
+					<string>4</string>
+					<key>StartingLineNumber</key>
+					<string>93</string>
+					<key>Timestamp</key>
+					<string>782708419.4607331</string>
+				</dict>
+				<key>rebasable-url</key>
+				<dict>
+					<key>base</key>
+					<string>workspace</string>
+					<key>payload</key>
+					<dict>
+						<key>relative-path</key>
+						<string>GlassPad/Launcher Grid/AppLauncherModel.swift</string>
+					</dict>
+				</dict>
+			</dict>
+			<key>text-context</key>
+			<dict>
+				<key>focused</key>
+				<string>// Move a most-used app ID to a specific index within mostUsedIDs.
+    // Keeps reordering logic inside the model so callers don't need direct mutation access.
+    func moveMostUsed(_ id: UUID, to newIndex: Int) {
+        guard let current = mostUsedIDs.firstIndex(of: id) else {
+            // If the item isn't present, ensure it exists (optional: add it)
+            mostUsedIDs.append(id)
+            persistStore()
+            return
+        }
+        // Remove from current position
+        mostUsedIDs.remove(at: current)
+        // Clamp insert index within bounds
+        let insertAt = min(max(0, newIndex), mostUsedIDs.count)
+        mostUsedIDs.insert(id, at: insertAt)
+        persistStore()
+    }</string>
+				<key>leading</key>
+				<string>    }
+    
+    </string>
+				<key>trailing</key>
+				<string>
+    
+    func mostUsedApps(forVisible: Bool = true) -&gt; [AppIcon] {
+</string>
+			</dict>
+			<key>type</key>
+			<string>bookmark</string>
+		</dict>
+	</array>
+</dict>
+</plist>

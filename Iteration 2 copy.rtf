@@ -1,0 +1,2114 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2865
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fnil\fcharset0 Menlo-Regular;\f1\fnil\fcharset0 Menlo-Bold;}
+{\colortbl;\red255\green255\blue255;\red108\green121\blue134;\red31\green31\blue36;\red255\green255\blue255;
+\red252\green95\blue163;\red146\green161\blue177;\red93\green216\blue255;\red208\green168\blue255;\red208\green168\blue255;
+\red65\green161\blue192;\red158\green241\blue221;\red252\green106\blue93;\red158\green241\blue221;\red103\green183\blue164;
+\red161\green103\blue230;\red103\green183\blue164;\red208\green191\blue105;\red161\green103\blue230;}
+{\*\expandedcolortbl;;\csgenericrgb\c42394\c47462\c52518;\csgenericrgb\c12054\c12284\c14131;\csgenericrgb\c100000\c100000\c100000\c85000;
+\csgenericrgb\c98839\c37355\c63833;\csgenericrgb\c57255\c63137\c69412;\csgenericrgb\c36295\c84643\c99897;\csgenericrgb\c81569\c65882\c100000;\csgenericrgb\c81681\c65692\c99927;
+\csgenericrgb\c25490\c63137\c75294;\csgenericrgb\c61961\c94510\c86667;\csgenericrgb\c98912\c41558\c36568;\csgenericrgb\c62145\c94386\c86819;\csgenericrgb\c40538\c71705\c64209;
+\csgenericrgb\c63137\c40392\c90196;\csgenericrgb\c40392\c71765\c64314;\csgenericrgb\c81498\c74939\c41233;\csgenericrgb\c63232\c40219\c90115;}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\deftab593
+\pard\tx593\pardeftab593\partightenfactor0
+
+\f0\fs24 \cf2 \cb3 //\cf4 \
+\cf2 //  ContentView.swift\cf4 \
+\cf2 //  GlassPad\cf4 \
+\cf2 //\cf4 \
+\cf2 //  Updated for macOS 26 SDK\cf4 \
+\cf2 //\cf4 \
+\
+
+\f1\b \cf5 import
+\f0\b0 \cf4  SwiftUI\
+
+\f1\b \cf5 import
+\f0\b0 \cf4  AppKit\
+
+\f1\b \cf5 import
+\f0\b0 \cf4  Combine\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - App Entry
+\f0\b0 \cf4 \
+
+\f1\b \cf5 @main
+\f0\b0 \cf4 \
+
+\f1\b \cf5 struct
+\f0\b0 \cf4  \cf7 LaunchpadGlassApp\cf4 : \cf8 App\cf4  \{\
+    \cf9 @StateObject\cf4  
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 settings\cf4  = \cf11 AppSettings\cf4 ()\
+    \cf9 @StateObject\cf4  
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 appManager\cf4  = \cf11 AppDiscoveryManager\cf4 ()\
+    \cf9 @StateObject\cf4  
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 windowManager\cf4  = \cf11 WindowManager\cf4 ()\
+    \cf9 @StateObject\cf4  
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 shortcutManager\cf4  = \cf11 GlobalShortcutManager\cf4 ()\
+    \
+    
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 body\cf4 : 
+\f1\b \cf5 some
+\f0\b0 \cf4  \cf8 Scene\cf4  \{\
+        \cf9 Window\cf4 (\cf12 "GlassPad"\cf4 , \cf9 id\cf4 : \cf12 "main"\cf4 ) \{\
+            \cf13 ContentView\cf4 (\cf13 settings\cf4 : \cf14 settings\cf4 , \cf13 appManager\cf4 : \cf14 appManager\cf4 )\
+                .\cf15 environmentObject\cf4 (\cf14 windowManager\cf4 )\
+                .\cf15 onAppear\cf4  \{\
+                    \cf14 appManager\cf4 .\cf16 discoverApps\cf4 (\cf16 useExtendedSearch\cf4 : \cf14 settings\cf4 .\cf14 useExtendedSearch\cf4 )\
+                    \cf14 shortcutManager\cf4 .\cf16 checkPermission\cf4 ()\
+                    \cf14 shortcutManager\cf4 .\cf16 startListening\cf4  \{\
+                        \cf15 withAnimation\cf4 (.\cf15 spring\cf4 (\cf15 response\cf4 : \cf17 0.4\cf4 , \cf15 dampingFraction\cf4 : \cf17 0.7\cf4 )) \{\
+                            \cf14 windowManager\cf4 .\cf16 toggleWindow\cf4 ()\
+                        \}\
+                    \}\
+                \}\
+        \}\
+        .\cf15 windowStyle\cf4 (.\cf18 hiddenTitleBar\cf4 )\
+        .\cf15 windowResizability\cf4 (.\cf18 contentSize\cf4 )\
+        .\cf15 defaultPosition\cf4 (.\cf18 center\cf4 )\
+        .\cf15 windowBackgroundDragBehavior\cf4 (.\cf18 enabled\cf4 )\
+        \
+        \cf9 Settings\cf4  \{\
+            \cf13 SettingsView\cf4 (\cf13 settings\cf4 : \cf14 settings\cf4 , \cf13 shortcutManager\cf4 : \cf14 shortcutManager\cf4 )\
+        \}\
+        .\cf15 windowResizability\cf4 (.\cf18 contentSize\cf4 )\
+        \
+        \cf9 MenuBarExtra\cf4 (\cf12 "GlassPad"\cf4 , \cf9 systemImage\cf4 : \cf12 "square.grid.3x3.fill"\cf4 ) \{\
+            \cf13 MenuBarContentView\cf4 (\cf13 settings\cf4 : \cf14 settings\cf4 , \cf13 windowManager\cf4 : \cf14 windowManager\cf4 )\
+                .\cf15 environmentObject\cf4 (\cf14 appManager\cf4 )\
+        \}\
+        .\cf15 menuBarExtraStyle\cf4 (.\cf18 window\cf4 ) \cf2 // New macOS 26 floating panel style\cf4 \
+    \}\
+\}\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - Menu Bar Content
+\f0\b0 \cf4 \
+
+\f1\b \cf5 struct
+\f0\b0 \cf4  \cf7 MenuBarContentView\cf4 : \cf8 View\cf4  \{\
+    \cf9 @ObservedObject\cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 settings\cf4 : \cf11 AppSettings\cf4 \
+    \cf9 @ObservedObject\cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 windowManager\cf4 : \cf11 WindowManager\cf4 \
+    \cf9 @EnvironmentObject\cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 appManager\cf4 : \cf11 AppDiscoveryManager\cf4 \
+    \cf9 @Environment\cf4 (\\.\cf18 openSettings\cf4 ) 
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 openSettings\cf4 \
+    \
+    
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 body\cf4 : 
+\f1\b \cf5 some
+\f0\b0 \cf4  \cf8 View\cf4  \{\
+        \cf9 VStack\cf4 (\cf9 spacing\cf4 : \cf17 0\cf4 ) \{\
+            \cf9 Button\cf4 (\cf9 action\cf4 : \{ \cf14 windowManager\cf4 .\cf16 showWindow\cf4 () \}) \{\
+                \cf9 Label\cf4 (\cf12 "Show Launcher"\cf4 , \cf9 systemImage\cf4 : \cf12 "macwindow"\cf4 )\
+                    .\cf15 frame\cf4 (\cf15 maxWidth\cf4 : .\cf18 infinity\cf4 , \cf15 alignment\cf4 : .\cf18 leading\cf4 )\
+            \}\
+            .\cf15 buttonStyle\cf4 (.\cf14 menuBarExtra\cf4 )\
+            \
+            \cf9 Divider\cf4 ()\
+                .\cf15 padding\cf4 (.\cf18 vertical\cf4 , \cf17 4\cf4 )\
+            \
+            \cf9 Button\cf4 (\cf9 action\cf4 : \{\
+                \cf14 appManager\cf4 .\cf16 manualRefresh\cf4 (\cf16 useExtendedSearch\cf4 : \cf14 settings\cf4 .\cf14 useExtendedSearch\cf4 )\
+            \}) \{\
+                \cf9 Label\cf4 (\cf12 "Refresh Apps"\cf4 , \cf9 systemImage\cf4 : \cf12 "arrow.clockwise"\cf4 )\
+                    .\cf15 frame\cf4 (\cf15 maxWidth\cf4 : .\cf18 infinity\cf4 , \cf15 alignment\cf4 : .\cf18 leading\cf4 )\
+            \}\
+            .\cf15 buttonStyle\cf4 (.\cf14 menuBarExtra\cf4 )\
+            \
+            \cf9 Button\cf4 (\cf9 action\cf4 : \{ \cf14 openSettings\cf4 () \}) \{\
+                \cf9 Label\cf4 (\cf12 "Settings\'85"\cf4 , \cf9 systemImage\cf4 : \cf12 "gear"\cf4 )\
+                    .\cf15 frame\cf4 (\cf15 maxWidth\cf4 : .\cf18 infinity\cf4 , \cf15 alignment\cf4 : .\cf18 leading\cf4 )\
+            \}\
+            .\cf15 buttonStyle\cf4 (.\cf14 menuBarExtra\cf4 )\
+            \
+            \cf9 Button\cf4 (\cf9 action\cf4 : \{ \cf8 NSApplication\cf4 .\cf18 shared\cf4 .\cf15 terminate\cf4 (
+\f1\b \cf5 nil
+\f0\b0 \cf4 ) \}) \{\
+                \cf9 Label\cf4 (\cf12 "Quit"\cf4 , \cf9 systemImage\cf4 : \cf12 "power"\cf4 )\
+                    .\cf15 frame\cf4 (\cf15 maxWidth\cf4 : .\cf18 infinity\cf4 , \cf15 alignment\cf4 : .\cf18 leading\cf4 )\
+            \}\
+            .\cf15 buttonStyle\cf4 (.\cf14 menuBarExtra\cf4 )\
+        \}\
+        .\cf15 padding\cf4 (\cf17 8\cf4 )\
+        .\cf15 frame\cf4 (\cf15 width\cf4 : \cf17 200\cf4 )\
+        .\cf15 background\cf4 (.\cf18 regularMaterial\cf4 )\
+    \}\
+\}\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - Custom Button Style for Menu Bar
+\f0\b0 \cf4 \
+
+\f1\b \cf5 struct
+\f0\b0 \cf4  \cf7 MenuBarExtraButtonStyle\cf4 : \cf8 ButtonStyle\cf4  \{\
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 makeBody\cf4 (\cf10 configuration\cf4 : \cf9 Configuration\cf4 ) -> 
+\f1\b \cf5 some
+\f0\b0 \cf4  \cf8 View\cf4  \{\
+        configuration.\cf18 label\cf4 \
+            .\cf15 padding\cf4 (.\cf18 horizontal\cf4 , \cf17 12\cf4 )\
+            .\cf15 padding\cf4 (.\cf18 vertical\cf4 , \cf17 6\cf4 )\
+            .\cf15 background\cf4 (configuration.\cf18 isPressed\cf4  ? \cf9 Color\cf4 .\cf18 accentColor\cf4 .\cf15 opacity\cf4 (\cf17 0.1\cf4 ) : \cf9 Color\cf4 .\cf18 clear\cf4 )\
+            .\cf15 clipShape\cf4 (\cf9 RoundedRectangle\cf4 (\cf9 cornerRadius\cf4 : \cf17 6\cf4 ))\
+    \}\
+\}\
+\
+
+\f1\b \cf5 extension
+\f0\b0 \cf4  \cf7 ButtonStyle\cf4  
+\f1\b \cf5 where
+\f0\b0 \cf4  
+\f1\b \cf5 Self
+\f0\b0 \cf4  == \cf13 MenuBarExtraButtonStyle\cf4  \{\
+    
+\f1\b \cf5 static
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 menuBarExtra\cf4 : \cf13 MenuBarExtraButtonStyle\cf4  \{ \cf13 MenuBarExtraButtonStyle\cf4 () \}\
+\}\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - Window Manager (unchanged)
+\f0\b0 \cf4 \
+
+\f1\b \cf5 class
+\f0\b0 \cf4  \cf7 WindowManager\cf4 : \cf9 ObservableObject\cf4  \{\
+    
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 window\cf4 : \cf8 NSWindow\cf4 ?\
+    \
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 setMainWindow\cf4 (\cf10 _\cf4  window: \cf8 NSWindow\cf4 ) \{\
+        
+\f1\b \cf5 self
+\f0\b0 \cf4 .\cf14 window\cf4  = window\
+    \}\
+    \
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 showWindow\cf4 () \{\
+        DispatchQueue.\cf18 main\cf4 .\cf15 async\cf4  \{ [
+\f1\b \cf5 weak
+\f0\b0 \cf4  
+\f1\b \cf5 self
+\f0\b0 \cf4 ] 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+            
+\f1\b \cf5 guard
+\f0\b0 \cf4  
+\f1\b \cf5 let
+\f0\b0 \cf4  window = 
+\f1\b \cf5 self
+\f0\b0 \cf4 ?.\cf14 window\cf4  
+\f1\b \cf5 else
+\f0\b0 \cf4  \{ 
+\f1\b \cf5 return
+\f0\b0 \cf4  \}\
+            window.\cf15 makeKeyAndOrderFront\cf4 (
+\f1\b \cf5 nil
+\f0\b0 \cf4 )\
+            \cf18 NSApp\cf4 .\cf15 activate\cf4 (\cf15 ignoringOtherApps\cf4 : 
+\f1\b \cf5 true
+\f0\b0 \cf4 )\
+        \}\
+    \}\
+    \
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 hideWindow\cf4 () \{\
+        DispatchQueue.\cf18 main\cf4 .\cf15 async\cf4  \{ [
+\f1\b \cf5 weak
+\f0\b0 \cf4  
+\f1\b \cf5 self
+\f0\b0 \cf4 ] 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+            
+\f1\b \cf5 self
+\f0\b0 \cf4 ?.\cf14 window\cf4 ?.\cf15 orderOut\cf4 (
+\f1\b \cf5 nil
+\f0\b0 \cf4 )\
+        \}\
+    \}\
+    \
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 toggleWindow\cf4 () \{\
+        
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 window\cf4 ?.\cf18 isVisible\cf4  == 
+\f1\b \cf5 true
+\f0\b0 \cf4  \{\
+            \cf15 withAnimation\cf4 (.\cf15 easeIn\cf4 (\cf15 duration\cf4 : \cf17 0.25\cf4 )) \{\
+                \cf16 hideWindow\cf4 ()\
+            \}\
+        \} 
+\f1\b \cf5 else
+\f0\b0 \cf4  \{\
+            \cf15 withAnimation\cf4 (.\cf15 easeOut\cf4 (\cf15 duration\cf4 : \cf17 0.25\cf4 )) \{\
+                \cf16 showWindow\cf4 ()\
+            \}\
+        \}\
+    \}\
+\}\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - Global Shortcut Manager (unchanged)
+\f0\b0 \cf4 \
+
+\f1\b \cf5 class
+\f0\b0 \cf4  \cf7 GlobalShortcutManager\cf4 : \cf9 ObservableObject\cf4  \{\
+    \cf9 @Published\cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 shortcut\cf4 : \cf9 KeyEquivalent\cf4  \{\
+        
+\f1\b \cf5 didSet
+\f0\b0 \cf4  \{\
+            \cf8 UserDefaults\cf4 .\cf18 standard\cf4 .\cf15 set\cf4 (\cf9 String\cf4 (\cf14 shortcut\cf4 .\cf18 character\cf4 ), \cf15 forKey\cf4 : \cf12 "shortcutKey"\cf4 )\
+        \}\
+    \}\
+    \cf9 @Published\cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 modifiers\cf4 : \cf8 NSEvent\cf4 .\cf9 ModifierFlags\cf4  \{\
+        
+\f1\b \cf5 didSet
+\f0\b0 \cf4  \{\
+            \cf8 UserDefaults\cf4 .\cf18 standard\cf4 .\cf15 set\cf4 (\cf14 modifiers\cf4 .\cf18 rawValue\cf4 , \cf15 forKey\cf4 : \cf12 "shortcutModifiers"\cf4 )\
+        \}\
+    \}\
+    \
+    \cf9 @Published\cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 hasAccessibilityPermission\cf4  = 
+\f1\b \cf5 false
+\f0\b0 \cf4 \
+    
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 monitor\cf4 : 
+\f1\b \cf5 Any
+\f0\b0 \cf4 ?\
+    
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 permissionCheckTimer\cf4 : \cf8 Timer\cf4 ?\
+    \
+    
+\f1\b \cf5 init
+\f0\b0 \cf4 () \{\
+        
+\f1\b \cf5 let
+\f0\b0 \cf4  key = \cf8 UserDefaults\cf4 .\cf18 standard\cf4 .\cf15 string\cf4 (\cf15 forKey\cf4 : \cf12 "shortcutKey"\cf4 ) ?? \cf12 "l"\cf4 \
+        
+\f1\b \cf5 self
+\f0\b0 \cf4 .\cf14 shortcut\cf4  = \cf9 KeyEquivalent\cf4 (\cf9 Character\cf4 (key))\
+        
+\f1\b \cf5 let
+\f0\b0 \cf4  rawModifiers = \cf8 UserDefaults\cf4 .\cf18 standard\cf4 .\cf15 object\cf4 (\cf15 forKey\cf4 : \cf12 "shortcutModifiers"\cf4 ) 
+\f1\b \cf5 as
+\f0\b0 \cf4 ? \cf9 UInt\cf4  ?? \cf8 NSEvent\cf4 .\cf9 ModifierFlags\cf4 .\cf18 option\cf4 .\cf18 rawValue\cf4 \
+        
+\f1\b \cf5 self
+\f0\b0 \cf4 .\cf14 modifiers\cf4  = \cf8 NSEvent\cf4 .\cf9 ModifierFlags\cf4 (\cf9 rawValue\cf4 : rawModifiers)\
+        \
+        \cf16 startPermissionChecking\cf4 ()\
+    \}\
+    \
+    
+\f1\b \cf5 deinit
+\f0\b0 \cf4  \{\
+        \cf14 permissionCheckTimer\cf4 ?.\cf15 invalidate\cf4 ()\
+        \cf16 stopListening\cf4 ()\
+    \}\
+    \
+    
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 startPermissionChecking\cf4 () \{\
+        \cf14 permissionCheckTimer\cf4  = \cf8 Timer\cf4 .\cf15 scheduledTimer\cf4 (\cf15 withTimeInterval\cf4 : \cf17 2.0\cf4 , \cf15 repeats\cf4 : 
+\f1\b \cf5 true
+\f0\b0 \cf4 ) \{ [
+\f1\b \cf5 weak
+\f0\b0 \cf4  
+\f1\b \cf5 self
+\f0\b0 \cf4 ] _ 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+            
+\f1\b \cf5 self
+\f0\b0 \cf4 ?.\cf16 checkPermission\cf4 ()\
+        \}\
+    \}\
+    \
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 checkPermission\cf4 () \{\
+        
+\f1\b \cf5 let
+\f0\b0 \cf4  newPermission = AXIsProcessTrusted()\
+        
+\f1\b \cf5 if
+\f0\b0 \cf4  newPermission != \cf14 hasAccessibilityPermission\cf4  \{\
+            \cf14 hasAccessibilityPermission\cf4  = newPermission\
+            
+\f1\b \cf5 if
+\f0\b0 \cf4  newPermission \{\
+                
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 monitor\cf4  == 
+\f1\b \cf5 nil
+\f0\b0 \cf4  \{\
+                    \cf16 startListening\cf4  \{\}\
+                \}\
+            \}\
+        \}\
+    \}\
+    \
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 startListening\cf4 (\cf10 launchAction\cf4 : 
+\f1\b \cf5 @escaping
+\f0\b0 \cf4  () -> \cf9 Void\cf4 ) \{\
+        \cf16 stopListening\cf4 ()\
+        
+\f1\b \cf5 guard
+\f0\b0 \cf4  \cf14 hasAccessibilityPermission\cf4  
+\f1\b \cf5 else
+\f0\b0 \cf4  \{ 
+\f1\b \cf5 return
+\f0\b0 \cf4  \}\
+        \cf14 monitor\cf4  = \cf8 NSEvent\cf4 .\cf15 addGlobalMonitorForEvents\cf4 (\cf15 matching\cf4 : .\cf18 keyDown\cf4 ) \{ [
+\f1\b \cf5 weak
+\f0\b0 \cf4  
+\f1\b \cf5 self
+\f0\b0 \cf4 ] event 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+            
+\f1\b \cf5 guard
+\f0\b0 \cf4  
+\f1\b \cf5 let
+\f0\b0 \cf4  self = 
+\f1\b \cf5 self
+\f0\b0 \cf4  
+\f1\b \cf5 else
+\f0\b0 \cf4  \{ 
+\f1\b \cf5 return
+\f0\b0 \cf4  \}\
+            
+\f1\b \cf5 if
+\f0\b0 \cf4  event.\cf18 keyCode\cf4  == self.\cf14 shortcut\cf4 .\cf14 keyCode\cf4  &&\
+               event.\cf18 modifierFlags\cf4 .\cf15 intersection\cf4 (.\cf18 deviceIndependentFlagsMask\cf4 ) == self.\cf14 modifiers\cf4  \{\
+                launchAction()\
+            \}\
+        \}\
+    \}\
+    \
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 stopListening\cf4 () \{\
+        
+\f1\b \cf5 if
+\f0\b0 \cf4  
+\f1\b \cf5 let
+\f0\b0 \cf4  monitor = \cf14 monitor\cf4  \{\
+            \cf8 NSEvent\cf4 .\cf15 removeMonitor\cf4 (monitor)\
+            
+\f1\b \cf5 self
+\f0\b0 \cf4 .\cf14 monitor\cf4  = 
+\f1\b \cf5 nil
+\f0\b0 \cf4 \
+        \}\
+    \}\
+\}\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - KeyEquivalent Extension (unchanged)
+\f0\b0 \cf4 \
+
+\f1\b \cf5 extension
+\f0\b0 \cf4  \cf7 KeyEquivalent\cf4  \{\
+    
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 keyCode\cf4 : \cf9 UInt16\cf4  \{\
+        
+\f1\b \cf5 switch
+\f0\b0 \cf4  
+\f1\b \cf5 self
+\f0\b0 \cf4  \{\
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "a"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 0\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "s"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 1\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "d"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 2\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "f"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 3\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "h"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 4\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "g"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 5\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "z"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 6\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "x"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 7\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "c"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 8\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "v"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 9\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "b"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 11\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "q"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 12\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "w"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 13\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "e"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 14\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "r"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 15\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "y"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 16\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "t"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 17\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "1"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 18\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "2"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 19\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "3"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 20\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "4"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 21\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "6"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 22\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "5"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 23\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "="\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 24\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "9"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 25\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "7"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 26\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "-"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 27\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "8"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 28\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "0"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 29\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "]"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 30\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "o"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 31\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "u"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 32\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "["\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 33\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "i"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 34\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "p"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 35\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "l"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 37\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "j"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 38\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "'"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 39\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "k"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 40\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 ";"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 41\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "\\\\"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 42\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 ","\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 43\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "/"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 44\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "n"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 45\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "m"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 46\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "."\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 47\cf4 \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf12 "`"\cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 50\cf4 \
+        
+\f1\b \cf5 default
+\f0\b0 \cf4 : 
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf17 0\cf4 \
+        \}\
+    \}\
+\}\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - App Settings (unchanged)
+\f0\b0 \cf4 \
+
+\f1\b \cf5 class
+\f0\b0 \cf4  \cf7 AppSettings\cf4 : \cf9 ObservableObject\cf4  \{\
+    \cf9 @Published\cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 useExtendedSearch\cf4 : \cf9 Bool\cf4  \{\
+        
+\f1\b \cf5 didSet
+\f0\b0 \cf4  \{\
+            \cf8 UserDefaults\cf4 .\cf18 standard\cf4 .\cf15 set\cf4 (\cf14 useExtendedSearch\cf4 , \cf15 forKey\cf4 : \cf12 "useExtendedSearch"\cf4 )\
+        \}\
+    \}\
+    \
+    
+\f1\b \cf5 init
+\f0\b0 \cf4 () \{\
+        
+\f1\b \cf5 self
+\f0\b0 \cf4 .\cf14 useExtendedSearch\cf4  = \cf8 UserDefaults\cf4 .\cf18 standard\cf4 .\cf15 bool\cf4 (\cf15 forKey\cf4 : \cf12 "useExtendedSearch"\cf4 )\
+    \}\
+\}\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - Settings UI (Updated for macOS 26)
+\f0\b0 \cf4 \
+
+\f1\b \cf5 struct
+\f0\b0 \cf4  \cf7 SettingsView\cf4 : \cf8 View\cf4  \{\
+    \cf9 @ObservedObject\cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 settings\cf4 : \cf11 AppSettings\cf4 \
+    \cf9 @ObservedObject\cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 shortcutManager\cf4 : \cf11 GlobalShortcutManager\cf4 \
+    \
+    
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 body\cf4 : 
+\f1\b \cf5 some
+\f0\b0 \cf4  \cf8 View\cf4  \{\
+        \cf9 Form\cf4  \{\
+            \cf9 Section\cf4  \{\
+                \cf9 Toggle\cf4 (\cf12 "Use Extended App Search"\cf4 , \cf9 isOn\cf4 : \cf14 $settings\cf4 .\cf14 useExtendedSearch\cf4 )\
+                    .\cf15 toggleStyle\cf4 (.\cf18 switch\cf4 ) \cf2 // New macOS 26 toggle style\cf4 \
+                \cf9 Text\cf4 (\cf12 "Includes ~/Applications and subfolders."\cf4 )\
+                    .\cf15 font\cf4 (.\cf18 caption\cf4 )\
+                    .\cf15 foregroundStyle\cf4 (.\cf18 secondary\cf4 )\
+            \}\
+            \
+            \cf9 Section\cf4 (\cf12 "Keyboard Shortcut"\cf4 ) \{\
+                \cf9 HStack\cf4  \{\
+                    \cf9 Text\cf4 (\cf12 "Current:"\cf4 )\
+                    \cf9 Spacer\cf4 ()\
+                    \cf13 KeyboardShortcutView\cf4 (\
+                        \cf13 modifiers\cf4 : \cf14 shortcutManager\cf4 .\cf14 modifiers\cf4 ,\
+                        \cf13 key\cf4 : \cf14 shortcutManager\cf4 .\cf14 shortcut\cf4 \
+                    )\
+                \}\
+                \
+                
+\f1\b \cf5 if
+\f0\b0 \cf4  !\cf14 shortcutManager\cf4 .\cf14 hasAccessibilityPermission\cf4  \{\
+                    \cf9 Label\cf4  \{\
+                        \cf9 VStack\cf4 (\cf9 alignment\cf4 : .\cf18 leading\cf4 , \cf9 spacing\cf4 : \cf17 4\cf4 ) \{\
+                            \cf9 Text\cf4 (\cf12 "Accessibility Permission Required"\cf4 )\
+                                .\cf15 font\cf4 (.\cf18 caption\cf4 )\
+                            \cf9 Button\cf4 (\cf12 "Open Accessibility Settings"\cf4 ) \{\
+                                
+\f1\b \cf5 if
+\f0\b0 \cf4  
+\f1\b \cf5 let
+\f0\b0 \cf4  url = \cf9 URL\cf4 (\cf9 string\cf4 : \cf12 "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"\cf4 ) \{\
+                                    \cf8 NSWorkspace\cf4 .\cf18 shared\cf4 .\cf15 open\cf4 (url)\
+                                \}\
+                            \}\
+                            .\cf15 buttonStyle\cf4 (.\cf18 link\cf4 )\
+                        \}\
+                    \} \cf18 icon\cf4 : \{\
+                        \cf9 Image\cf4 (\cf9 systemName\cf4 : \cf12 "exclamationmark.triangle.fill"\cf4 )\
+                            .\cf15 foregroundColor\cf4 (.\cf18 yellow\cf4 )\
+                    \}\
+                    .\cf15 padding\cf4 (.\cf18 vertical\cf4 , \cf17 4\cf4 )\
+                \}\
+            \}\
+        \}\
+        .\cf15 formStyle\cf4 (.\cf18 grouped\cf4 ) \cf2 // New macOS 26 grouped form style\cf4 \
+        .\cf15 frame\cf4 (\cf15 width\cf4 : \cf17 400\cf4 , \cf15 height\cf4 : \cf17 300\cf4 )\
+    \}\
+\}\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - Keyboard Shortcut View
+\f0\b0 \cf4 \
+
+\f1\b \cf5 struct
+\f0\b0 \cf4  \cf7 KeyboardShortcutView\cf4 : \cf8 View\cf4  \{\
+    
+\f1\b \cf5 let
+\f0\b0 \cf4  \cf10 modifiers\cf4 : \cf8 NSEvent\cf4 .\cf9 ModifierFlags\cf4 \
+    
+\f1\b \cf5 let
+\f0\b0 \cf4  \cf10 key\cf4 : \cf9 KeyEquivalent\cf4 \
+    \
+    
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 body\cf4 : 
+\f1\b \cf5 some
+\f0\b0 \cf4  \cf8 View\cf4  \{\
+        \cf9 HStack\cf4 (\cf9 spacing\cf4 : \cf17 2\cf4 ) \{\
+            \cf9 ForEach\cf4 (\cf14 modifierSymbols\cf4 , \cf9 id\cf4 : \\.
+\f1\b \cf5 self
+\f0\b0 \cf4 ) \{ symbol 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+                \cf9 Text\cf4 (symbol)\
+                    .\cf15 font\cf4 (.\cf15 system\cf4 (\cf15 size\cf4 : \cf17 13\cf4 , \cf15 weight\cf4 : .\cf18 medium\cf4 , \cf15 design\cf4 : .\cf18 monospaced\cf4 ))\
+                    .\cf15 padding\cf4 (.\cf18 horizontal\cf4 , \cf17 4\cf4 )\
+                    .\cf15 padding\cf4 (.\cf18 vertical\cf4 , \cf17 2\cf4 )\
+                    .\cf15 background\cf4 (.\cf18 quaternary\cf4 )\
+                    .\cf15 clipShape\cf4 (\cf9 RoundedRectangle\cf4 (\cf9 cornerRadius\cf4 : \cf17 4\cf4 ))\
+            \}\
+            \cf9 Text\cf4 (\cf14 key\cf4 .\cf18 character\cf4 .\cf15 uppercased\cf4 ())\
+                .\cf15 font\cf4 (.\cf15 system\cf4 (\cf15 size\cf4 : \cf17 13\cf4 , \cf15 weight\cf4 : .\cf18 medium\cf4 , \cf15 design\cf4 : .\cf18 monospaced\cf4 ))\
+                .\cf15 padding\cf4 (.\cf18 horizontal\cf4 , \cf17 6\cf4 )\
+                .\cf15 padding\cf4 (.\cf18 vertical\cf4 , \cf17 2\cf4 )\
+                .\cf15 background\cf4 (.\cf18 quaternary\cf4 )\
+                .\cf15 clipShape\cf4 (\cf9 RoundedRectangle\cf4 (\cf9 cornerRadius\cf4 : \cf17 4\cf4 ))\
+        \}\
+    \}\
+    \
+    
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 modifierSymbols\cf4 : [\cf9 String\cf4 ] \{\
+        
+\f1\b \cf5 var
+\f0\b0 \cf4  symbols: [\cf9 String\cf4 ] = []\
+        
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 modifiers\cf4 .\cf15 contains\cf4 (.\cf18 command\cf4 ) \{ symbols.\cf15 append\cf4 (\cf12 "\uc0\u8984 "\cf4 ) \}\
+        
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 modifiers\cf4 .\cf15 contains\cf4 (.\cf18 option\cf4 ) \{ symbols.\cf15 append\cf4 (\cf12 "\uc0\u8997 "\cf4 ) \}\
+        
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 modifiers\cf4 .\cf15 contains\cf4 (.\cf18 shift\cf4 ) \{ symbols.\cf15 append\cf4 (\cf12 "\uc0\u8679 "\cf4 ) \}\
+        
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 modifiers\cf4 .\cf15 contains\cf4 (.\cf18 control\cf4 ) \{ symbols.\cf15 append\cf4 (\cf12 "\uc0\u8963 "\cf4 ) \}\
+        
+\f1\b \cf5 return
+\f0\b0 \cf4  symbols\
+    \}\
+\}\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - App Discovery (unchanged)
+\f0\b0 \cf4 \
+
+\f1\b \cf5 class
+\f0\b0 \cf4  \cf7 AppDiscoveryManager\cf4 : \cf9 ObservableObject\cf4  \{\
+    \cf9 @Published\cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 apps\cf4 : [\cf13 AppInfo\cf4 ] = []\
+    
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 let
+\f0\b0 \cf4  \cf10 cacheURL\cf4 : \cf9 URL\cf4 \
+    
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 refreshTimer\cf4 : \cf8 Timer\cf4 ?\
+\
+    
+\f1\b \cf5 init
+\f0\b0 \cf4 () \{\
+        
+\f1\b \cf5 let
+\f0\b0 \cf4  supportDir = \cf8 FileManager\cf4 .\cf18 default\cf4 .\cf15 urls\cf4 (\cf15 for\cf4 : .\cf18 applicationSupportDirectory\cf4 , \cf15 in\cf4 : .\cf18 userDomainMask\cf4 ).\cf18 first\cf4 !\
+        
+\f1\b \cf5 let
+\f0\b0 \cf4  appDir = supportDir.\cf15 appendingPathComponent\cf4 (\cf12 "GlassPad"\cf4 , \cf15 isDirectory\cf4 : 
+\f1\b \cf5 true
+\f0\b0 \cf4 )\
+        
+\f1\b \cf5 try
+\f0\b0 \cf4 ? \cf8 FileManager\cf4 .\cf18 default\cf4 .\cf15 createDirectory\cf4 (\cf15 at\cf4 : appDir, \cf15 withIntermediateDirectories\cf4 : 
+\f1\b \cf5 true
+\f0\b0 \cf4 )\
+        
+\f1\b \cf5 self
+\f0\b0 \cf4 .\cf14 cacheURL\cf4  = appDir.\cf15 appendingPathComponent\cf4 (\cf12 "apps.json"\cf4 )\
+\
+        \cf16 loadCache\cf4 ()\
+        \cf16 scheduleBackgroundRefresh\cf4 ()\
+    \}\
+\
+    \cf2 // 
+\f1\b \cf6 MARK: - Public API
+\f0\b0 \cf4 \
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 discoverApps\cf4 (\cf10 useExtendedSearch\cf4 : \cf9 Bool\cf4 ) \{\
+        DispatchQueue.\cf15 global\cf4 (\cf15 qos\cf4 : .\cf18 userInitiated\cf4 ).\cf15 async\cf4  \{\
+            
+\f1\b \cf5 let
+\f0\b0 \cf4  results = 
+\f1\b \cf5 self
+\f0\b0 \cf4 .\cf16 performAppScan\cf4 (\cf16 useExtendedSearch\cf4 : useExtendedSearch)\
+            DispatchQueue.\cf18 main\cf4 .\cf15 async\cf4  \{\
+                
+\f1\b \cf5 self
+\f0\b0 \cf4 .\cf14 apps\cf4  = results.\cf15 sorted\cf4 (\cf15 by\cf4 : \{ $0.\cf14 name\cf4  < $1.\cf14 name\cf4  \})\
+                
+\f1\b \cf5 self
+\f0\b0 \cf4 .\cf16 saveCache\cf4 ()\
+            \}\
+        \}\
+    \}\
+\
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 manualRefresh\cf4 (\cf10 useExtendedSearch\cf4 : \cf9 Bool\cf4 ) \{\
+        \cf16 discoverApps\cf4 (\cf16 useExtendedSearch\cf4 : useExtendedSearch)\
+    \}\
+\
+    \cf2 // 
+\f1\b \cf6 MARK: - Cache
+\f0\b0 \cf4 \
+    
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 loadCache\cf4 () \{\
+        
+\f1\b \cf5 guard
+\f0\b0 \cf4  
+\f1\b \cf5 let
+\f0\b0 \cf4  data = 
+\f1\b \cf5 try
+\f0\b0 \cf4 ? \cf9 Data\cf4 (\cf9 contentsOf\cf4 : \cf14 cacheURL\cf4 ) 
+\f1\b \cf5 else
+\f0\b0 \cf4  \{ 
+\f1\b \cf5 return
+\f0\b0 \cf4  \}\
+        
+\f1\b \cf5 if
+\f0\b0 \cf4  
+\f1\b \cf5 let
+\f0\b0 \cf4  decoded = 
+\f1\b \cf5 try
+\f0\b0 \cf4 ? \cf8 JSONDecoder\cf4 ().\cf15 decode\cf4 ([\cf13 AppInfo\cf4 ].
+\f1\b \cf5 self
+\f0\b0 \cf4 , \cf15 from\cf4 : data) \{\
+            
+\f1\b \cf5 self
+\f0\b0 \cf4 .\cf14 apps\cf4  = decoded\
+        \}\
+    \}\
+\
+    
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 saveCache\cf4 () \{\
+        
+\f1\b \cf5 guard
+\f0\b0 \cf4  
+\f1\b \cf5 let
+\f0\b0 \cf4  data = 
+\f1\b \cf5 try
+\f0\b0 \cf4 ? \cf8 JSONEncoder\cf4 ().\cf15 encode\cf4 (\cf14 apps\cf4 ) 
+\f1\b \cf5 else
+\f0\b0 \cf4  \{ 
+\f1\b \cf5 return
+\f0\b0 \cf4  \}\
+        
+\f1\b \cf5 try
+\f0\b0 \cf4 ? data.\cf15 write\cf4 (\cf15 to\cf4 : \cf14 cacheURL\cf4 )\
+    \}\
+\
+    \cf2 // 
+\f1\b \cf6 MARK: - Background Timer
+\f0\b0 \cf4 \
+    
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 scheduleBackgroundRefresh\cf4 () \{\
+        \cf14 refreshTimer\cf4 ?.\cf15 invalidate\cf4 ()\
+        \cf14 refreshTimer\cf4  = \cf8 Timer\cf4 .\cf15 scheduledTimer\cf4 (\cf15 withTimeInterval\cf4 : \cf17 3600\cf4 , \cf15 repeats\cf4 : 
+\f1\b \cf5 true
+\f0\b0 \cf4 ) \{ [
+\f1\b \cf5 weak
+\f0\b0 \cf4  
+\f1\b \cf5 self
+\f0\b0 \cf4 ] _ 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+            
+\f1\b \cf5 guard
+\f0\b0 \cf4  
+\f1\b \cf5 let
+\f0\b0 \cf4  self 
+\f1\b \cf5 else
+\f0\b0 \cf4  \{ 
+\f1\b \cf5 return
+\f0\b0 \cf4  \}\
+            self.\cf16 discoverApps\cf4 (\cf16 useExtendedSearch\cf4 : \cf8 UserDefaults\cf4 .\cf18 standard\cf4 .\cf15 bool\cf4 (\cf15 forKey\cf4 : \cf12 "useExtendedSearch"\cf4 ))\
+        \}\
+    \}\
+\
+    \cf2 // 
+\f1\b \cf6 MARK: - Actual Scan (your existing logic moved here)
+\f0\b0 \cf4 \
+    
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 performAppScan\cf4 (\cf10 useExtendedSearch\cf4 : \cf9 Bool\cf4 ) -> [\cf13 AppInfo\cf4 ] \{\
+        
+\f1\b \cf5 var
+\f0\b0 \cf4  searchPaths: [\cf9 URL\cf4 ] = [\
+            \cf9 URL\cf4 (\cf9 fileURLWithPath\cf4 : \cf12 "/Applications"\cf4 ),\
+            \cf9 URL\cf4 (\cf9 fileURLWithPath\cf4 : \cf12 "/System/Applications"\cf4 )\
+        ]\
+        
+\f1\b \cf5 if
+\f0\b0 \cf4  useExtendedSearch \{\
+            
+\f1\b \cf5 let
+\f0\b0 \cf4  homeDir = \cf8 FileManager\cf4 .\cf18 default\cf4 .\cf18 homeDirectoryForCurrentUser\cf4 \
+            searchPaths.\cf15 append\cf4 (homeDir.\cf15 appendingPathComponent\cf4 (\cf12 "Applications"\cf4 ))\
+        \}\
+\
+        
+\f1\b \cf5 var
+\f0\b0 \cf4  foundApps: [\cf13 AppInfo\cf4 ] = []\
+        
+\f1\b \cf5 for
+\f0\b0 \cf4  path 
+\f1\b \cf5 in
+\f0\b0 \cf4  searchPaths \{\
+            
+\f1\b \cf5 if
+\f0\b0 \cf4  
+\f1\b \cf5 let
+\f0\b0 \cf4  enumerator = \cf8 FileManager\cf4 .\cf18 default\cf4 .\cf15 enumerator\cf4 (\cf15 at\cf4 : path, \cf15 includingPropertiesForKeys\cf4 : 
+\f1\b \cf5 nil
+\f0\b0 \cf4 , \cf15 options\cf4 : [.\cf18 skipsHiddenFiles\cf4 ]) \{\
+                
+\f1\b \cf5 for
+\f0\b0 \cf4  
+\f1\b \cf5 case
+\f0\b0 \cf4  
+\f1\b \cf5 let
+\f0\b0 \cf4  \cf18 fileURL\cf4  
+\f1\b \cf5 as
+\f0\b0 \cf4  \cf9 URL\cf4  
+\f1\b \cf5 in
+\f0\b0 \cf4  enumerator \{\
+                    
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf18 fileURL\cf4 .\cf18 pathExtension\cf4  == \cf12 "app"\cf4  \{\
+                        
+\f1\b \cf5 let
+\f0\b0 \cf4  appName = \cf18 fileURL\cf4 .\cf15 deletingPathExtension\cf4 ().\cf18 lastPathComponent\cf4 \
+\
+                        
+\f1\b \cf5 let
+\f0\b0 \cf4  excludedKeywords = [\
+                            \cf12 "uninstall"\cf4 , \cf12 "installer"\cf4 , \cf12 "helper"\cf4 , \cf12 "update"\cf4 , \cf12 "updater"\cf4 , \cf12 "agent"\cf4 ,\
+                            \cf12 "daemon"\cf4 , \cf12 "service"\cf4 , \cf12 "setup"\cf4 , \cf12 "processor"\cf4 , \cf12 "reporter"\cf4 , \cf12 "indexer"\cf4 ,\
+                            \cf12 "runner"\cf4 , \cf12 "reporting"\cf4 , \cf12 "transporter"\cf4 , \cf12 "transport"\cf4 , \cf12 "core"\cf4 , \cf12 "iterm"\cf4 , \cf12 "mashup"\cf4 , \cf12 "info.plist"\cf4 \
+                        ]\
+                        
+\f1\b \cf5 if
+\f0\b0 \cf4  excludedKeywords.\cf15 contains\cf4 (\cf15 where\cf4 : \{ appName.\cf15 lowercased\cf4 ().\cf15 contains\cf4 ($0) \}) \{\
+                            
+\f1\b \cf5 continue
+\f0\b0 \cf4 \
+                        \}\
+\
+                        
+\f1\b \cf5 if
+\f0\b0 \cf4  
+\f1\b \cf5 let
+\f0\b0 \cf4  infoPlist = \cf8 NSDictionary\cf4 (\cf8 contentsOf\cf4 : \cf18 fileURL\cf4 .\cf15 appendingPathComponent\cf4 (\cf12 "Contents/Info.plist"\cf4 )) \{\
+                            
+\f1\b \cf5 if
+\f0\b0 \cf4  
+\f1\b \cf5 let
+\f0\b0 \cf4  uiElement = infoPlist[\cf12 "LSUIElement"\cf4 ] 
+\f1\b \cf5 as
+\f0\b0 \cf4 ? \cf9 Bool\cf4 , uiElement \{ 
+\f1\b \cf5 continue
+\f0\b0 \cf4  \}\
+                            
+\f1\b \cf5 if
+\f0\b0 \cf4  
+\f1\b \cf5 let
+\f0\b0 \cf4  backgroundOnly = infoPlist[\cf12 "LSBackgroundOnly"\cf4 ] 
+\f1\b \cf5 as
+\f0\b0 \cf4 ? \cf9 Bool\cf4 , backgroundOnly \{ 
+\f1\b \cf5 continue
+\f0\b0 \cf4  \}\
+                        \}\
+\
+                        _ = \cf8 NSWorkspace\cf4 .\cf18 shared\cf4 .\cf15 icon\cf4 (\cf15 forFile\cf4 : \cf18 fileURL\cf4 .\cf18 path\cf4 )\
+                        foundApps.\cf15 append\cf4 (\cf13 AppInfo\cf4 (\cf13 name\cf4 : appName, \cf13 url\cf4 : \cf18 fileURL\cf4 ))\
+                    \}\
+                \}\
+            \}\
+        \}\
+        
+\f1\b \cf5 return
+\f0\b0 \cf4  foundApps\
+    \}\
+\}\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - App Info (unchanged)
+\f0\b0 \cf4 \
+\cf2 // 
+\f1\b \cf6 MARK: - App Info (Codable for caching)
+\f0\b0 \cf4 \
+
+\f1\b \cf5 struct
+\f0\b0 \cf4  \cf7 AppInfo\cf4 : \cf8 Identifiable\cf4 , \cf9 Codable\cf4  \{\
+    
+\f1\b \cf5 let
+\f0\b0 \cf4  \cf10 id\cf4 : \cf9 UUID\cf4 \
+    
+\f1\b \cf5 let
+\f0\b0 \cf4  \cf10 name\cf4 : \cf9 String\cf4 \
+    
+\f1\b \cf5 let
+\f0\b0 \cf4  \cf10 url\cf4 : \cf9 URL\cf4 \
+    \
+    \cf2 // Not codable directly, so we rebuild it at decode-time\cf4 \
+    
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 icon\cf4 : \cf8 NSImage\cf4  \{\
+        \cf8 NSWorkspace\cf4 .\cf18 shared\cf4 .\cf15 icon\cf4 (\cf15 forFile\cf4 : \cf14 url\cf4 .\cf18 path\cf4 )\
+    \}\
+    \
+    
+\f1\b \cf5 init
+\f0\b0 \cf4 (\cf10 id\cf4 : \cf9 UUID\cf4  = \cf9 UUID\cf4 (), \cf10 name\cf4 : \cf9 String\cf4 , \cf10 url\cf4 : \cf9 URL\cf4 ) \{\
+        
+\f1\b \cf5 self
+\f0\b0 \cf4 .\cf14 id\cf4  = id\
+        
+\f1\b \cf5 self
+\f0\b0 \cf4 .\cf14 name\cf4  = name\
+        
+\f1\b \cf5 self
+\f0\b0 \cf4 .\cf14 url\cf4  = url\
+    \}\
+\}\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - Launchpad Content (Updated for macOS 26)
+\f0\b0 \cf4 \
+
+\f1\b \cf5 struct
+\f0\b0 \cf4  \cf7 ContentView\cf4 : \cf8 View\cf4  \{\
+    \cf9 @ObservedObject\cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 settings\cf4 : \cf11 AppSettings\cf4 \
+    \cf9 @ObservedObject\cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 appManager\cf4 : \cf11 AppDiscoveryManager\cf4 \
+    \cf9 @EnvironmentObject\cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 windowManager\cf4 : \cf11 WindowManager\cf4 \
+    \cf9 @State\cf4  
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 searchQuery\cf4  = \cf12 ""\cf4 \
+    \cf9 @State\cf4  
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 currentPage\cf4  = \cf17 0\cf4 \
+    \cf9 @State\cf4  
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 selectedIndex\cf4 : \cf9 Int\cf4  = \cf17 0\cf4 \
+    \cf9 @State\cf4  
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 scrollOffset\cf4 : \cf9 CGFloat\cf4  = \cf17 0\cf4 \
+    \cf9 @State\cf4  
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 isDragging\cf4  = 
+\f1\b \cf5 false
+\f0\b0 \cf4 \
+    \cf9 @FocusState\cf4  
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 searchFieldFocused\cf4 : \cf9 Bool\cf4 \
+    \
+    
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 let
+\f0\b0 \cf4  \cf10 appsPerPage\cf4  = \cf17 35\cf4 \
+    
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 let
+\f0\b0 \cf4  \cf10 columns\cf4  = \cf17 7\cf4 \
+    \
+    
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 filteredApps\cf4 : [\cf13 AppInfo\cf4 ] \{\
+        
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 searchQuery\cf4 .\cf18 isEmpty\cf4  \{\
+            
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf14 appManager\cf4 .\cf14 apps\cf4 \
+        \}\
+        
+\f1\b \cf5 return
+\f0\b0 \cf4  \cf14 appManager\cf4 .\cf14 apps\cf4 .\cf15 filter\cf4  \{\
+            $0.\cf18 name\cf4 .\cf15 localizedCaseInsensitiveContains\cf4 (\cf14 searchQuery\cf4 )\
+        \}\
+    \}\
+    \
+    
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 pages\cf4 : [[\cf13 AppInfo\cf4 ]] \{\
+        \cf15 stride\cf4 (\cf15 from\cf4 : \cf17 0\cf4 , \cf15 to\cf4 : \cf14 filteredApps\cf4 .\cf18 count\cf4 , \cf15 by\cf4 : \cf14 appsPerPage\cf4 ).\cf15 map\cf4  \{ start 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+            \cf9 Array\cf4 (\cf14 filteredApps\cf4 [start..<\cf15 min\cf4 (start + \cf14 appsPerPage\cf4 , \cf14 filteredApps\cf4 .\cf18 count\cf4 )])\
+        \}\
+    \}\
+    \
+    
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 body\cf4 : 
+\f1\b \cf5 some
+\f0\b0 \cf4  \cf8 View\cf4  \{\
+        \cf9 VStack\cf4 (\cf9 spacing\cf4 : \cf17 0\cf4 ) \{\
+            \cf2 // Native macOS Search Field\cf4 \
+            \cf13 SearchFieldRepresentable\cf4 (\cf13 text\cf4 : \cf14 $searchQuery\cf4 , \cf13 onSubmit\cf4 : \{\
+                \cf14 selectedIndex\cf4  = \cf17 0\cf4 \
+                \cf14 currentPage\cf4  = \cf17 0\cf4 \
+            \})\
+            .\cf15 frame\cf4 (\cf15 maxWidth\cf4 : \cf17 300\cf4 )\
+            .\cf15 padding\cf4 (.\cf18 horizontal\cf4 , \cf17 24\cf4 )\
+            .\cf15 padding\cf4 (.\cf18 top\cf4 , \cf17 20\cf4 )\
+            .\cf15 padding\cf4 (.\cf18 bottom\cf4 , \cf17 12\cf4 )\
+            \
+            \cf2 // App Grid\cf4 \
+            \cf2 // Replace the entire GeometryReader \{ ... \} block with this:\cf4 \
+\
+            \cf2 // App Grid\cf4 \
+            \cf9 GeometryReader\cf4  \{ geometry 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+                
+\f1\b \cf5 let
+\f0\b0 \cf4  pageWidth = geometry.\cf18 size\cf4 .\cf18 width\cf4 \
+\
+                \cf9 ScrollViewReader\cf4  \{ proxy 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+                    \cf9 ScrollView\cf4 (.\cf18 horizontal\cf4 , \cf9 showsIndicators\cf4 : 
+\f1\b \cf5 false
+\f0\b0 \cf4 ) \{\
+                        \cf9 HStack\cf4 (\cf9 spacing\cf4 : \cf17 0\cf4 ) \{\
+                            \cf9 ForEach\cf4 (\cf14 pages\cf4 .\cf18 indices\cf4 , \cf9 id\cf4 : \\.
+\f1\b \cf5 self
+\f0\b0 \cf4 ) \{ pageIndex 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+                                \cf9 VStack\cf4 (\cf9 spacing\cf4 : \cf17 0\cf4 ) \{\
+                                    \cf9 LazyVGrid\cf4 (\
+                                        \cf9 columns\cf4 : \cf9 Array\cf4 (\cf9 repeating\cf4 : \cf9 GridItem\cf4 (.\cf15 fixed\cf4 (\cf17 100\cf4 ), \cf9 spacing\cf4 : \cf17 20\cf4 ), \cf9 count\cf4 : \cf14 columns\cf4 ),\
+                                        \cf9 spacing\cf4 : \cf17 20\cf4 \
+                                    ) \{\
+                                        \cf9 ForEach\cf4 (\cf14 pages\cf4 [pageIndex].\cf18 indices\cf4 , \cf9 id\cf4 : \\.
+\f1\b \cf5 self
+\f0\b0 \cf4 ) \{ index 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+                                            
+\f1\b \cf5 let
+\f0\b0 \cf4  globalIndex = pageIndex * \cf14 appsPerPage\cf4  + index\
+                                            \cf13 AppIconCell\cf4 (\
+                                                \cf13 app\cf4 : \cf14 pages\cf4 [pageIndex][index],\
+                                                \cf13 isSelected\cf4 : globalIndex == \cf14 selectedIndex\cf4 \
+                                            )\
+                                            .\cf15 id\cf4 (globalIndex)\
+                                            .\cf15 onTapGesture\cf4  \{\
+                                                \cf14 selectedIndex\cf4  = globalIndex\
+                                                \cf16 openSelectedApp\cf4 ()\
+                                            \}\
+                                        \}\
+                                    \}\
+                                    .\cf15 padding\cf4 ()\
+                                \}\
+                                .\cf15 frame\cf4 (\cf15 width\cf4 : pageWidth) \cf2 // make each page exactly the viewport width\cf4 \
+                                .\cf15 id\cf4 (\cf16 pageIdentifier\cf4 (pageIndex)) \cf2 // page identifier used for scrolling\cf4 \
+                            \}\
+                        \}\
+                    \}\
+                    \cf2 // Drag gesture used to detect end-of-drag and snap\cf4 \
+                    .\cf15 gesture\cf4 (\
+                        \cf9 DragGesture\cf4 ()\
+                            .\cf15 onEnded\cf4  \{ value 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+                                
+\f1\b \cf5 guard
+\f0\b0 \cf4  \cf14 pages\cf4 .\cf18 count\cf4  > \cf17 0\cf4  
+\f1\b \cf5 else
+\f0\b0 \cf4  \{ 
+\f1\b \cf5 return
+\f0\b0 \cf4  \}\
+                                
+\f1\b \cf5 let
+\f0\b0 \cf4  drag = value.\cf18 translation\cf4 .\cf18 width\cf4 \
+                                
+\f1\b \cf5 let
+\f0\b0 \cf4  threshold = pageWidth * \cf17 0.33\cf4  \cf2 // require ~1/3 width to change page\cf4 \
+                                
+\f1\b \cf5 var
+\f0\b0 \cf4  target = \cf14 currentPage\cf4 \
+\
+                                
+\f1\b \cf5 if
+\f0\b0 \cf4  drag < -threshold \{\
+                                    \cf2 // dragged left \uc0\u8594  next page\cf4 \
+                                    target = \cf15 min\cf4 (\cf14 currentPage\cf4  + \cf17 1\cf4 , \cf14 pages\cf4 .\cf18 count\cf4  - \cf17 1\cf4 )\
+                                \} 
+\f1\b \cf5 else
+\f0\b0 \cf4  
+\f1\b \cf5 if
+\f0\b0 \cf4  drag > threshold \{\
+                                    \cf2 // dragged right \uc0\u8594  previous page\cf4 \
+                                    target = \cf15 max\cf4 (\cf14 currentPage\cf4  - \cf17 1\cf4 , \cf17 0\cf4 )\
+                                \} 
+\f1\b \cf5 else
+\f0\b0 \cf4  \{\
+                                    \cf2 // small drag \uc0\u8594  remain on current page\cf4 \
+                                    target = \cf14 currentPage\cf4 \
+                                \}\
+\
+                                \cf15 withAnimation\cf4 (.\cf15 spring\cf4 (\cf15 response\cf4 : \cf17 0.35\cf4 , \cf15 dampingFraction\cf4 : \cf17 0.75\cf4 )) \{\
+                                    \cf14 currentPage\cf4  = target\
+                                    proxy.\cf15 scrollTo\cf4 (\cf16 pageIdentifier\cf4 (\cf14 currentPage\cf4 ), \cf15 anchor\cf4 : .\cf18 leading\cf4 )\
+                                \}\
+                            \}\
+                    )\
+                    \cf2 // Ensure programmatic changes to currentPage cause scroll\cf4 \
+                    .\cf15 onChange\cf4 (\cf15 of\cf4 : \cf14 currentPage\cf4 ) \{ _, newPage 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+                        
+\f1\b \cf5 guard
+\f0\b0 \cf4  \cf14 pages\cf4 .\cf18 indices\cf4 .\cf15 contains\cf4 (newPage) 
+\f1\b \cf5 else
+\f0\b0 \cf4  \{ 
+\f1\b \cf5 return
+\f0\b0 \cf4  \}\
+                        \cf15 withAnimation\cf4 (.\cf15 spring\cf4 (\cf15 response\cf4 : \cf17 0.35\cf4 , \cf15 dampingFraction\cf4 : \cf17 0.75\cf4 )) \{\
+                            proxy.\cf15 scrollTo\cf4 (\cf16 pageIdentifier\cf4 (newPage), \cf15 anchor\cf4 : .\cf18 leading\cf4 )\
+                        \}\
+                    \}\
+                    \cf2 // If selection changes (keyboard nav), ensure page updates and scrolls\cf4 \
+                    .\cf15 onChange\cf4 (\cf15 of\cf4 : \cf14 selectedIndex\cf4 ) \{ _, newIndex 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+                        
+\f1\b \cf5 guard
+\f0\b0 \cf4  newIndex >= \cf17 0\cf4  
+\f1\b \cf5 else
+\f0\b0 \cf4  \{ 
+\f1\b \cf5 return
+\f0\b0 \cf4  \}\
+                        
+\f1\b \cf5 let
+\f0\b0 \cf4  newPage = newIndex / \cf14 appsPerPage\cf4 \
+                        
+\f1\b \cf5 if
+\f0\b0 \cf4  newPage != \cf14 currentPage\cf4  && \cf14 pages\cf4 .\cf18 indices\cf4 .\cf15 contains\cf4 (newPage) \{\
+                            \cf15 withAnimation\cf4 (.\cf15 spring\cf4 (\cf15 response\cf4 : \cf17 0.35\cf4 , \cf15 dampingFraction\cf4 : \cf17 0.75\cf4 )) \{\
+                                \cf14 currentPage\cf4  = newPage\
+                                proxy.\cf15 scrollTo\cf4 (\cf16 pageIdentifier\cf4 (newPage), \cf15 anchor\cf4 : .\cf18 leading\cf4 )\
+                            \}\
+                        \}\
+                    \}\
+                    .\cf15 onAppear\cf4  \{\
+                        \cf2 // initial scroll to current page (defensive)\cf4 \
+                        DispatchQueue.\cf18 main\cf4 .\cf15 async\cf4  \{\
+                            
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 pages\cf4 .\cf18 count\cf4  > \cf17 0\cf4  \{\
+                                proxy.\cf15 scrollTo\cf4 (\cf16 pageIdentifier\cf4 (\cf14 currentPage\cf4 ), \cf15 anchor\cf4 : .\cf18 leading\cf4 )\
+                            \}\
+                        \}\
+                    \}\
+                \} \cf2 // ScrollViewReader\cf4 \
+            \} \cf2 // GeometryReader\cf4 \
+            .\cf15 frame\cf4 (\cf15 height\cf4 :  \cf2 /* keep the same inherited sizing; no explicit height needed */\cf4  
+\f1\b \cf5 nil
+\f0\b0 \cf4 )\
+            .\cf15 clipped\cf4 ()\
+            .\cf15 animation\cf4 (.\cf15 spring\cf4 (\cf15 response\cf4 : \cf17 0.35\cf4 , \cf15 dampingFraction\cf4 : \cf17 0.75\cf4 ), \cf15 value\cf4 : \cf14 currentPage\cf4 )\
+\
+            \cf2 // small helper to create consistent page id strings\cf4 \
+            \
+            \
+            \
+        \}\
+        .\cf15 frame\cf4 (\cf15 minWidth\cf4 : \cf17 800\cf4 , \cf15 minHeight\cf4 : \cf17 600\cf4 )\
+        .\cf15 background\cf4 (\cf13 GlassMorphismBackground\cf4 ())\
+        .\cf15 background\cf4 (\cf13 WindowAccessor\cf4 (\cf13 onWindowCreated\cf4 : \{ window 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+            \cf14 windowManager\cf4 .\cf16 setMainWindow\cf4 (window)\
+            \cf16 configureWindow\cf4 (window)\
+        \}))\
+        .\cf16 onKeyDown\cf4 (\cf16 handleKey\cf4 )\
+        .\cf15 onChange\cf4 (\cf15 of\cf4 : \cf14 settings\cf4 .\cf14 useExtendedSearch\cf4 ) \{ _, newValue 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+            \cf14 appManager\cf4 .\cf16 discoverApps\cf4 (\cf16 useExtendedSearch\cf4 : newValue)\
+        \}\
+        .\cf15 onAppear\cf4  \{\
+            \cf14 searchFieldFocused\cf4  = 
+\f1\b \cf5 false
+\f0\b0 \cf4 \
+        \}\
+    \}\
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 pageIdentifier\cf4 (\cf10 _\cf4  index: \cf9 Int\cf4 ) -> \cf9 String\cf4  \{\
+        \cf12 "page-\cf4 \\(index)\cf12 "\cf4 \
+    \}\
+    \cf2 //Controls window appearance/behavior\cf4 \
+    
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 configureWindow\cf4 (\cf10 _\cf4  window: \cf8 NSWindow\cf4 ) \{\
+        window.\cf18 isOpaque\cf4  = 
+\f1\b \cf5 false
+\f0\b0 \cf4 \
+        window.\cf18 backgroundColor\cf4  = .\cf18 clear\cf4 \
+        window.\cf18 hasShadow\cf4  = 
+\f1\b \cf5 true
+\f0\b0 \cf4 \
+        window.\cf18 level\cf4  = .\cf18 floating\cf4 \
+        window.\cf18 styleMask\cf4 .\cf15 insert\cf4 (.\cf18 fullSizeContentView\cf4 )\
+        window.\cf18 titlebarAppearsTransparent\cf4  = 
+\f1\b \cf5 true
+\f0\b0 \cf4 \
+        window.\cf18 titleVisibility\cf4  = .\cf18 hidden\cf4 \
+        window.\cf15 standardWindowButton\cf4 (.\cf18 miniaturizeButton\cf4 )?.\cf18 isHidden\cf4  = 
+\f1\b \cf5 true
+\f0\b0 \cf4 \
+        window.\cf15 standardWindowButton\cf4 (.\cf18 zoomButton\cf4 )?.\cf18 isHidden\cf4  = 
+\f1\b \cf5 true
+\f0\b0 \cf4 \
+        window.\cf18 isMovableByWindowBackground\cf4  = 
+\f1\b \cf5 false
+\f0\b0 \cf4 \
+        window.\cf15 setFrame\cf4 (\cf9 NSRect\cf4 (\cf9 x\cf4 : \cf17 0\cf4 , \cf9 y\cf4 : \cf17 0\cf4 , \cf9 width\cf4 : \cf17 900\cf4 , \cf9 height\cf4 : \cf17 750\cf4 ), \cf15 display\cf4 : 
+\f1\b \cf5 true
+\f0\b0 \cf4 )\
+        window.\cf15 center\cf4 ()\
+    \}\
+    \
+    
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 handleKey\cf4 (\cf10 _\cf4  event: \cf8 NSEvent\cf4 ) \{\
+        
+\f1\b \cf5 guard
+\f0\b0 \cf4  !\cf14 filteredApps\cf4 .\cf18 isEmpty\cf4  
+\f1\b \cf5 else
+\f0\b0 \cf4  \{ 
+\f1\b \cf5 return
+\f0\b0 \cf4  \}\
+        
+\f1\b \cf5 let
+\f0\b0 \cf4  key = event.\cf18 keyCode\cf4 \
+        \
+        
+\f1\b \cf5 switch
+\f0\b0 \cf4  key \{\
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf17 123\cf4 : \cf2 // Left\cf4 \
+            
+\f1\b \cf5 if
+\f0\b0 \cf4  event.\cf18 modifierFlags\cf4 .\cf15 contains\cf4 (.\cf18 command\cf4 ) \{\
+                
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 currentPage\cf4  > \cf17 0\cf4  \{\
+                    \cf14 currentPage\cf4  -= \cf17 1\cf4 \
+                    \cf14 selectedIndex\cf4  = \cf15 min\cf4 (\cf14 currentPage\cf4  * \cf14 appsPerPage\cf4 , \cf14 filteredApps\cf4 .\cf18 count\cf4  - \cf17 1\cf4 )\
+                \}\
+            \} 
+\f1\b \cf5 else
+\f0\b0 \cf4  
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 selectedIndex\cf4  % \cf14 columns\cf4  > \cf17 0\cf4  \{\
+                \cf14 selectedIndex\cf4  -= \cf17 1\cf4 \
+            \} 
+\f1\b \cf5 else
+\f0\b0 \cf4  
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 currentPage\cf4  > \cf17 0\cf4  \{\
+                \cf14 currentPage\cf4  -= \cf17 1\cf4 \
+                
+\f1\b \cf5 let
+\f0\b0 \cf4  newPageLastIndex = \cf15 min\cf4 ((\cf14 currentPage\cf4  + \cf17 1\cf4 ) * \cf14 appsPerPage\cf4  - \cf17 1\cf4 , \cf14 filteredApps\cf4 .\cf18 count\cf4  - \cf17 1\cf4 )\
+                
+\f1\b \cf5 let
+\f0\b0 \cf4  targetColumn = \cf14 columns\cf4  - \cf17 1\cf4 \
+                \cf14 selectedIndex\cf4  = newPageLastIndex - (newPageLastIndex % \cf14 columns\cf4 ) + targetColumn\
+                
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 selectedIndex\cf4  > newPageLastIndex \{\
+                    \cf14 selectedIndex\cf4  = newPageLastIndex\
+                \}\
+            \}\
+            \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf17 124\cf4 : \cf2 // Right\cf4 \
+            
+\f1\b \cf5 if
+\f0\b0 \cf4  event.\cf18 modifierFlags\cf4 .\cf15 contains\cf4 (.\cf18 command\cf4 ) \{\
+                
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 currentPage\cf4  < \cf14 pages\cf4 .\cf18 count\cf4  - \cf17 1\cf4  \{\
+                    \cf14 currentPage\cf4  += \cf17 1\cf4 \
+                    \cf14 selectedIndex\cf4  = \cf15 min\cf4 (\cf14 currentPage\cf4  * \cf14 appsPerPage\cf4 , \cf14 filteredApps\cf4 .\cf18 count\cf4  - \cf17 1\cf4 )\
+                \}\
+            \} 
+\f1\b \cf5 else
+\f0\b0 \cf4  
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 selectedIndex\cf4  % \cf14 columns\cf4  < \cf14 columns\cf4  - \cf17 1\cf4  && \cf14 selectedIndex\cf4  + \cf17 1\cf4  < \cf14 filteredApps\cf4 .\cf18 count\cf4  \{\
+                \cf14 selectedIndex\cf4  += \cf17 1\cf4 \
+            \} 
+\f1\b \cf5 else
+\f0\b0 \cf4  
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 currentPage\cf4  < \cf14 pages\cf4 .\cf18 count\cf4  - \cf17 1\cf4  \{\
+                \cf14 currentPage\cf4  += \cf17 1\cf4 \
+                \cf14 selectedIndex\cf4  = \cf15 min\cf4 (\cf14 currentPage\cf4  * \cf14 appsPerPage\cf4 , \cf14 filteredApps\cf4 .\cf18 count\cf4  - \cf17 1\cf4 )\
+            \}\
+            \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf17 125\cf4 : \cf2 // Down\cf4 \
+            
+\f1\b \cf5 let
+\f0\b0 \cf4  nextIndex = \cf14 selectedIndex\cf4  + \cf14 columns\cf4 \
+            
+\f1\b \cf5 if
+\f0\b0 \cf4  nextIndex < \cf14 filteredApps\cf4 .\cf18 count\cf4  \{\
+                \cf14 selectedIndex\cf4  = nextIndex\
+            \} 
+\f1\b \cf5 else
+\f0\b0 \cf4  
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 currentPage\cf4  < \cf14 pages\cf4 .\cf18 count\cf4  - \cf17 1\cf4  \{\
+                \cf14 currentPage\cf4  += \cf17 1\cf4 \
+                
+\f1\b \cf5 let
+\f0\b0 \cf4  columnIndex = \cf14 selectedIndex\cf4  % \cf14 columns\cf4 \
+                \cf14 selectedIndex\cf4  = \cf15 min\cf4 (\cf14 currentPage\cf4  * \cf14 appsPerPage\cf4  + columnIndex, \cf14 filteredApps\cf4 .\cf18 count\cf4  - \cf17 1\cf4 )\
+            \}\
+            \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf17 126\cf4 : \cf2 // Up\cf4 \
+            
+\f1\b \cf5 let
+\f0\b0 \cf4  prevIndex = \cf14 selectedIndex\cf4  - \cf14 columns\cf4 \
+            
+\f1\b \cf5 if
+\f0\b0 \cf4  prevIndex >= \cf14 currentPage\cf4  * \cf14 appsPerPage\cf4  \{\
+                \cf14 selectedIndex\cf4  = prevIndex\
+            \} 
+\f1\b \cf5 else
+\f0\b0 \cf4  
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 currentPage\cf4  > \cf17 0\cf4  \{\
+                \cf14 currentPage\cf4  -= \cf17 1\cf4 \
+                
+\f1\b \cf5 let
+\f0\b0 \cf4  columnIndex = \cf14 selectedIndex\cf4  % \cf14 columns\cf4 \
+                
+\f1\b \cf5 let
+\f0\b0 \cf4  pageStart = \cf14 currentPage\cf4  * \cf14 appsPerPage\cf4 \
+                
+\f1\b \cf5 let
+\f0\b0 \cf4  pageEnd = \cf15 min\cf4 ((\cf14 currentPage\cf4  + \cf17 1\cf4 ) * \cf14 appsPerPage\cf4 , \cf14 filteredApps\cf4 .\cf18 count\cf4 )\
+                
+\f1\b \cf5 let
+\f0\b0 \cf4  lastRowStart = pageEnd - \cf14 columns\cf4 \
+                \cf14 selectedIndex\cf4  = \cf15 max\cf4 (lastRowStart + columnIndex, pageStart)\
+                
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 selectedIndex\cf4  >= pageEnd \{\
+                    \cf14 selectedIndex\cf4  = pageEnd - \cf17 1\cf4 \
+                \}\
+            \}\
+            \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf17 36\cf4 , \cf17 76\cf4 : \cf2 // Enter / Return\cf4 \
+            \cf16 openSelectedApp\cf4 ()\
+            \
+        
+\f1\b \cf5 case
+\f0\b0 \cf4  \cf17 53\cf4 : \cf2 // Escape\cf4 \
+            \cf16 closeMainWindow\cf4 ()\
+            \
+        
+\f1\b \cf5 default
+\f0\b0 \cf4 :\
+            
+\f1\b \cf5 break
+\f0\b0 \cf4 \
+        \}\
+        \
+        \cf2 // Ensure currentPage always matches the selectedIndex\cf4 \
+        
+\f1\b \cf5 let
+\f0\b0 \cf4  newPage = \cf14 selectedIndex\cf4  / \cf14 appsPerPage\cf4 \
+        
+\f1\b \cf5 if
+\f0\b0 \cf4  newPage != \cf14 currentPage\cf4  && newPage < \cf14 pages\cf4 .\cf18 count\cf4  \{\
+            \cf14 currentPage\cf4  = newPage\
+        \}\
+    \}\
+    \
+    
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 openSelectedApp\cf4 () \{\
+        
+\f1\b \cf5 guard
+\f0\b0 \cf4  \cf14 filteredApps\cf4 .\cf18 indices\cf4 .\cf15 contains\cf4 (\cf14 selectedIndex\cf4 ) 
+\f1\b \cf5 else
+\f0\b0 \cf4  \{ 
+\f1\b \cf5 return
+\f0\b0 \cf4  \}\
+        
+\f1\b \cf5 let
+\f0\b0 \cf4  app = \cf14 filteredApps\cf4 [\cf14 selectedIndex\cf4 ]\
+        \cf8 NSWorkspace\cf4 .\cf18 shared\cf4 .\cf15 open\cf4 (app.\cf14 url\cf4 )\
+        \cf16 closeMainWindow\cf4 ()\
+    \}\
+    \
+    
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 closeMainWindow\cf4 () \{\
+        \cf14 windowManager\cf4 .\cf16 hideWindow\cf4 ()\
+    \}\
+\}\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - Glass Morphism Background (New for macOS 26)
+\f0\b0 \cf4 \
+
+\f1\b \cf5 struct
+\f0\b0 \cf4  \cf7 GlassMorphismBackground\cf4 : \cf8 View\cf4  \{\
+    \cf9 @Environment\cf4 (\\.\cf18 colorScheme\cf4 ) 
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 colorScheme\cf4 \
+    \
+    
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 body\cf4 : 
+\f1\b \cf5 some
+\f0\b0 \cf4  \cf8 View\cf4  \{\
+        \cf9 ZStack\cf4  \{\
+            \cf2 // Base gradient\cf4 \
+            \cf9 LinearGradient\cf4 (\
+                \cf9 colors\cf4 : \cf14 colorScheme\cf4  == .\cf18 dark\cf4 \
+                    ? [\cf9 Color\cf4 .\cf18 black\cf4 .\cf15 opacity\cf4 (\cf17 0.6\cf4 ), \cf9 Color\cf4 .\cf18 black\cf4 .\cf15 opacity\cf4 (\cf17 0.8\cf4 )]\
+                    : [\cf9 Color\cf4 .\cf18 white\cf4 .\cf15 opacity\cf4 (\cf17 0.5\cf4 ), \cf9 Color\cf4 .\cf18 white\cf4 .\cf15 opacity\cf4 (\cf17 0.7\cf4 )],\
+                \cf9 startPoint\cf4 : .\cf18 topLeading\cf4 ,\
+                \cf9 endPoint\cf4 : .\cf18 bottomTrailing\cf4 \
+            )\
+            \
+            \cf2 // Glass effect layer\cf4 \
+            \cf13 VisualEffectView\cf4 (\cf13 material\cf4 : .\cf18 hudWindow\cf4 , \cf13 blendingMode\cf4 : .\cf18 behindWindow\cf4 )\
+                .\cf15 opacity\cf4 (\cf17 0.95\cf4 )\
+            \
+            \cf2 // Subtle noise texture\cf4 \
+            \cf9 Rectangle\cf4 ()\
+                .\cf15 fill\cf4 (.\cf18 regularMaterial\cf4 )\
+                .\cf15 opacity\cf4 (\cf17 0.02\cf4 )\
+                .\cf15 blendMode\cf4 (.\cf18 plusLighter\cf4 )\
+        \}\
+        .\cf15 ignoresSafeArea\cf4 ()\
+    \}\
+\}\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - Visual Effect View
+\f0\b0 \cf4 \
+
+\f1\b \cf5 struct
+\f0\b0 \cf4  \cf7 VisualEffectView\cf4 : \cf8 NSViewRepresentable\cf4  \{\
+    
+\f1\b \cf5 let
+\f0\b0 \cf4  \cf10 material\cf4 : \cf8 NSVisualEffectView\cf4 .\cf9 Material\cf4 \
+    
+\f1\b \cf5 let
+\f0\b0 \cf4  \cf10 blendingMode\cf4 : \cf8 NSVisualEffectView\cf4 .\cf9 BlendingMode\cf4 \
+    \
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 makeNSView\cf4 (\cf10 context\cf4 : \cf9 Context\cf4 ) -> \cf8 NSVisualEffectView\cf4  \{\
+        
+\f1\b \cf5 let
+\f0\b0 \cf4  view = \cf8 NSVisualEffectView\cf4 ()\
+        view.\cf18 material\cf4  = \cf14 material\cf4 \
+        view.\cf18 blendingMode\cf4  = \cf14 blendingMode\cf4 \
+        view.\cf18 state\cf4  = .\cf18 active\cf4 \
+        
+\f1\b \cf5 return
+\f0\b0 \cf4  view\
+    \}\
+    \
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 updateNSView\cf4 (\cf10 _\cf4  nsView: \cf8 NSVisualEffectView\cf4 , \cf10 context\cf4 : \cf9 Context\cf4 ) \{\
+        nsView.\cf18 material\cf4  = \cf14 material\cf4 \
+        nsView.\cf18 blendingMode\cf4  = \cf14 blendingMode\cf4 \
+    \}\
+\}\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - Page Indicator (New Design)
+\f0\b0 \cf4 \
+
+\f1\b \cf5 struct
+\f0\b0 \cf4  \cf7 PageIndicator\cf4 : \cf8 View\cf4  \{\
+    
+\f1\b \cf5 let
+\f0\b0 \cf4  \cf10 currentPage\cf4 : \cf9 Int\cf4 \
+    
+\f1\b \cf5 let
+\f0\b0 \cf4  \cf10 totalPages\cf4 : \cf9 Int\cf4 \
+    \
+    
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 body\cf4 : 
+\f1\b \cf5 some
+\f0\b0 \cf4  \cf8 View\cf4  \{\
+        \cf9 HStack\cf4 (\cf9 spacing\cf4 : \cf17 8\cf4 ) \{\
+            \cf9 ForEach\cf4 (\cf17 0\cf4 ..<\cf14 totalPages\cf4 , \cf9 id\cf4 : \\.
+\f1\b \cf5 self
+\f0\b0 \cf4 ) \{ index 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+                \cf9 Capsule\cf4 ()\
+                    .\cf15 fill\cf4 (index == \cf14 currentPage\cf4  ? \cf9 Color\cf4 .\cf18 accentColor\cf4  : \cf9 Color\cf4 .\cf18 secondary\cf4 .\cf15 opacity\cf4 (\cf17 0.3\cf4 ))\
+                    .\cf15 frame\cf4 (\cf15 width\cf4 : index == \cf14 currentPage\cf4  ? \cf17 20\cf4  : \cf17 8\cf4 , \cf15 height\cf4 : \cf17 8\cf4 )\
+                    .\cf15 animation\cf4 (.\cf15 spring\cf4 (\cf15 response\cf4 : \cf17 0.3\cf4 , \cf15 dampingFraction\cf4 : \cf17 0.7\cf4 ), \cf15 value\cf4 : \cf14 currentPage\cf4 )\
+            \}\
+        \}\
+    \}\
+\}\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - App Icon Cell (Updated for macOS 26)
+\f0\b0 \cf4 \
+
+\f1\b \cf5 struct
+\f0\b0 \cf4  \cf7 AppIconCell\cf4 : \cf8 View\cf4  \{\
+    
+\f1\b \cf5 let
+\f0\b0 \cf4  \cf10 app\cf4 : \cf13 AppInfo\cf4 \
+    
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 isSelected\cf4 : \cf9 Bool\cf4  = 
+\f1\b \cf5 false
+\f0\b0 \cf4 \
+    \cf9 @State\cf4  
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 isHovered\cf4  = 
+\f1\b \cf5 false
+\f0\b0 \cf4 \
+    \cf9 @State\cf4  
+\f1\b \cf5 private
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 isPressed\cf4  = 
+\f1\b \cf5 false
+\f0\b0 \cf4 \
+    \
+    
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 body\cf4 : 
+\f1\b \cf5 some
+\f0\b0 \cf4  \cf8 View\cf4  \{\
+        \cf9 VStack\cf4 (\cf9 spacing\cf4 : \cf17 8\cf4 ) \{\
+            \cf9 ZStack\cf4  \{\
+                \cf2 // Shadow and glow effect\cf4 \
+                
+\f1\b \cf5 if
+\f0\b0 \cf4  \cf14 isSelected\cf4  || \cf14 isHovered\cf4  \{\
+                    \cf9 RoundedRectangle\cf4 (\cf9 cornerRadius\cf4 : \cf17 16\cf4 )\
+                        .\cf15 fill\cf4 (\cf9 Color\cf4 .\cf18 accentColor\cf4 .\cf15 opacity\cf4 (\cf17 0.3\cf4 ))\
+                        .\cf15 blur\cf4 (\cf15 radius\cf4 : \cf17 10\cf4 )\
+                        .\cf15 scaleEffect\cf4 (\cf17 1.1\cf4 )\
+                \}\
+                \
+                \cf9 Image\cf4 (\cf9 nsImage\cf4 : \cf14 app\cf4 .\cf14 icon\cf4 )\
+                    .\cf15 resizable\cf4 ()\
+                    .\cf15 scaledToFit\cf4 ()\
+                    .\cf15 frame\cf4 (\cf15 width\cf4 : \cf17 64\cf4 , \cf15 height\cf4 : \cf17 64\cf4 )\
+                    .\cf15 clipShape\cf4 (\cf9 RoundedRectangle\cf4 (\cf9 cornerRadius\cf4 : \cf17 14\cf4 ))\
+                    .\cf15 overlay\cf4 (\
+                        \cf9 RoundedRectangle\cf4 (\cf9 cornerRadius\cf4 : \cf17 14\cf4 )\
+                            .\cf15 strokeBorder\cf4 (\
+                                \cf9 LinearGradient\cf4 (\
+                                    \cf9 colors\cf4 : \cf14 isSelected\cf4 \
+                                        ? [\cf9 Color\cf4 .\cf18 accentColor\cf4 , \cf9 Color\cf4 .\cf18 accentColor\cf4 .\cf15 opacity\cf4 (\cf17 0.6\cf4 )]\
+                                        : [\cf9 Color\cf4 .\cf18 clear\cf4 , \cf9 Color\cf4 .\cf18 clear\cf4 ],\
+                                    \cf9 startPoint\cf4 : .\cf18 topLeading\cf4 ,\
+                                    \cf9 endPoint\cf4 : .\cf18 bottomTrailing\cf4 \
+                                ),\
+                                \cf15 lineWidth\cf4 : \cf17 2\cf4 \
+                            )\
+                    )\
+                    .\cf15 shadow\cf4 (\cf15 color\cf4 : .\cf18 black\cf4 .\cf15 opacity\cf4 (\cf17 0.2\cf4 ), \cf15 radius\cf4 : \cf17 4\cf4 , \cf15 x\cf4 : \cf17 0\cf4 , \cf15 y\cf4 : \cf17 2\cf4 )\
+                    .\cf15 scaleEffect\cf4 (\cf14 isPressed\cf4  ? \cf17 0.85\cf4  : (\cf14 isHovered\cf4  ? \cf17 1.05\cf4  : \cf17 1.0\cf4 ))\
+                    .\cf15 animation\cf4 (.\cf15 spring\cf4 (\cf15 response\cf4 : \cf17 0.3\cf4 , \cf15 dampingFraction\cf4 : \cf17 0.6\cf4 ), \cf15 value\cf4 : \cf14 isPressed\cf4 )\
+                    .\cf15 animation\cf4 (.\cf15 spring\cf4 (\cf15 response\cf4 : \cf17 0.3\cf4 , \cf15 dampingFraction\cf4 : \cf17 0.7\cf4 ), \cf15 value\cf4 : \cf14 isHovered\cf4 )\
+            \}\
+            \
+            \cf9 Text\cf4 (\cf14 app\cf4 .\cf14 name\cf4 )\
+                .\cf15 font\cf4 (.\cf15 system\cf4 (\cf15 size\cf4 : \cf17 11\cf4 , \cf15 weight\cf4 : .\cf18 medium\cf4 ))\
+                .\cf15 lineLimit\cf4 (\cf17 2\cf4 )\
+                .\cf15 multilineTextAlignment\cf4 (.\cf18 center\cf4 )\
+                .\cf15 frame\cf4 (\cf15 width\cf4 : \cf17 80\cf4 , \cf15 height\cf4 : \cf17 30\cf4 )\
+                .\cf15 opacity\cf4 (\cf14 isSelected\cf4  || \cf14 isHovered\cf4  ? \cf17 1.0\cf4  : \cf17 0.85\cf4 )\
+                .\cf15 animation\cf4 (.\cf15 easeInOut\cf4 (\cf15 duration\cf4 : \cf17 0.2\cf4 ), \cf15 value\cf4 : \cf14 isSelected\cf4  || \cf14 isHovered\cf4 )\
+        \}\
+        .\cf15 onHover\cf4  \{ hovering 
+\f1\b \cf5 in
+\f0\b0 \cf4 \
+            \cf14 isHovered\cf4  = hovering\
+            
+\f1\b \cf5 if
+\f0\b0 \cf4  hovering \{\
+                \cf2 // Trigger haptic feedback\cf4 \
+                \cf8 NSHapticFeedbackManager\cf4 .\cf18 defaultPerformer\cf4 .\cf15 perform\cf4 (\
+                    .\cf18 alignment\cf4 ,\
+                    \cf15 performanceTime\cf4 : .\cf18 now\cf4 \
+                )\
+            \}\
+        \}\
+        .\cf15 onTapGesture\cf4  \{\
+            \cf15 withAnimation\cf4 (.\cf15 spring\cf4 (\cf15 response\cf4 : \cf17 0.4\cf4 , \cf15 dampingFraction\cf4 : \cf17 0.7\cf4 )) \{\
+                \cf14 isPressed\cf4  = 
+\f1\b \cf5 true
+\f0\b0 \cf4 \
+            \}\
+            DispatchQueue.\cf18 main\cf4 .\cf15 asyncAfter\cf4 (\cf15 deadline\cf4 : .\cf15 now\cf4 () + \cf17 0.15\cf4 ) \{\
+                \cf14 isPressed\cf4  = 
+\f1\b \cf5 false
+\f0\b0 \cf4 \
+                \cf8 NSWorkspace\cf4 .\cf18 shared\cf4 .\cf15 open\cf4 (\cf14 app\cf4 .\cf14 url\cf4 )\
+                \cf18 NSApp\cf4 .\cf18 keyWindow\cf4 ?.\cf15 close\cf4 ()\
+            \}\
+        \}\
+    \}\
+\}\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - Window Access Helper (Updated)
+\f0\b0 \cf4 \
+
+\f1\b \cf5 struct
+\f0\b0 \cf4  \cf7 WindowAccessor\cf4 : \cf8 NSViewRepresentable\cf4  \{\
+    
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 onWindowCreated\cf4 : (\cf8 NSWindow\cf4 ) -> \cf9 Void\cf4 \
+    \
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 makeNSView\cf4 (\cf10 context\cf4 : \cf9 Context\cf4 ) -> \cf8 NSView\cf4  \{\
+        
+\f1\b \cf5 let
+\f0\b0 \cf4  view = \cf8 NSView\cf4 ()\
+        DispatchQueue.\cf18 main\cf4 .\cf15 async\cf4  \{\
+            
+\f1\b \cf5 if
+\f0\b0 \cf4  
+\f1\b \cf5 let
+\f0\b0 \cf4  window = view.\cf18 window\cf4  \{\
+                \cf14 onWindowCreated\cf4 (window)\
+            \}\
+        \}\
+        
+\f1\b \cf5 return
+\f0\b0 \cf4  view\
+    \}\
+    \
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 updateNSView\cf4 (\cf10 _\cf4  nsView: \cf8 NSView\cf4 , \cf10 context\cf4 : \cf9 Context\cf4 ) \{\}\
+\}\
+\
+\cf2 // 
+\f1\b \cf6 MARK: - KeyDown Event Handling (unchanged)
+\f0\b0 \cf4 \
+
+\f1\b \cf5 struct
+\f0\b0 \cf4  \cf7 KeyDownHandling\cf4 : \cf8 NSViewRepresentable\cf4  \{\
+    
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 onKeyDown\cf4 : (\cf8 NSEvent\cf4 ) -> \cf9 Void\cf4 \
+    \
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 makeNSView\cf4 (\cf10 context\cf4 : \cf9 Context\cf4 ) -> \cf11 KeyEventView\cf4  \{\
+        
+\f1\b \cf5 let
+\f0\b0 \cf4  view = \cf11 KeyEventView\cf4 ()\
+        view.\cf14 onKeyDown\cf4  = \cf14 onKeyDown\cf4 \
+        
+\f1\b \cf5 return
+\f0\b0 \cf4  view\
+    \}\
+    \
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 updateNSView\cf4 (\cf10 _\cf4  nsView: \cf11 KeyEventView\cf4 , \cf10 context\cf4 : \cf9 Context\cf4 ) \{\
+        nsView.\cf14 onKeyDown\cf4  = \cf14 onKeyDown\cf4 \
+    \}\
+    \
+    
+\f1\b \cf5 class
+\f0\b0 \cf4  \cf7 KeyEventView\cf4 : \cf8 NSView\cf4  \{\
+        
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 onKeyDown\cf4 : ((\cf8 NSEvent\cf4 ) -> \cf9 Void\cf4 )?\
+        \
+        
+\f1\b \cf5 override
+\f0\b0 \cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 acceptsFirstResponder\cf4 : \cf9 Bool\cf4  \{ 
+\f1\b \cf5 true
+\f0\b0 \cf4  \}\
+        \
+        
+\f1\b \cf5 override
+\f0\b0 \cf4  
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 keyDown\cf4 (\cf10 with\cf4  event: \cf8 NSEvent\cf4 ) \{\
+            \cf14 onKeyDown\cf4 ?(event)\
+        \}\
+    \}\
+\}\
+\cf2 // 
+\f1\b \cf6 MARK: - Native macOS Search Field Wrapper
+\f0\b0 \cf4 \
+
+\f1\b \cf5 struct
+\f0\b0 \cf4  \cf7 SearchFieldRepresentable\cf4 : \cf8 NSViewRepresentable\cf4  \{\
+    \cf9 @Binding\cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 text\cf4 : \cf9 String\cf4 \
+    
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 placeholder\cf4 : \cf9 String\cf4  = \cf12 "Search Apps"\cf4 \
+    
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 onSubmit\cf4 : (() -> \cf9 Void\cf4 )? = 
+\f1\b \cf5 nil
+\f0\b0 \cf4 \
+\
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 makeCoordinator\cf4 () -> \cf11 Coordinator\cf4  \{\
+        \cf11 Coordinator\cf4 (\cf11 text\cf4 : \cf14 $text\cf4 , \cf11 onSubmit\cf4 : \cf14 onSubmit\cf4 )\
+    \}\
+\
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 makeNSView\cf4 (\cf10 context\cf4 : \cf9 Context\cf4 ) -> \cf8 NSSearchField\cf4  \{\
+        
+\f1\b \cf5 let
+\f0\b0 \cf4  searchField = \cf8 NSSearchField\cf4 ()\
+        searchField.\cf18 placeholderString\cf4  = \cf14 placeholder\cf4 \
+        searchField.\cf18 delegate\cf4  = context.\cf18 coordinator\cf4 \
+        searchField.\cf18 target\cf4  = context.\cf18 coordinator\cf4 \
+        searchField.\cf18 action\cf4  = 
+\f1\b \cf5 #selector
+\f0\b0 \cf4 (\cf11 Coordinator\cf4 .\cf16 textChanged\cf4 (\cf16 _\cf4 :))\
+        searchField.\cf18 sendsSearchStringImmediately\cf4  = 
+\f1\b \cf5 true
+\f0\b0 \cf4 \
+        searchField.\cf18 sendsWholeSearchString\cf4  = 
+\f1\b \cf5 true
+\f0\b0 \cf4 \
+        
+\f1\b \cf5 return
+\f0\b0 \cf4  searchField\
+    \}\
+\
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 updateNSView\cf4 (\cf10 _\cf4  nsView: \cf8 NSSearchField\cf4 , \cf10 context\cf4 : \cf9 Context\cf4 ) \{\
+        
+\f1\b \cf5 if
+\f0\b0 \cf4  nsView.\cf18 stringValue\cf4  != \cf14 text\cf4  \{\
+            nsView.\cf18 stringValue\cf4  = \cf14 text\cf4 \
+        \}\
+    \}\
+\
+    
+\f1\b \cf5 class
+\f0\b0 \cf4  \cf7 Coordinator\cf4 : \cf8 NSObject\cf4 , \cf8 NSSearchFieldDelegate\cf4  \{\
+        \cf9 @Binding\cf4  
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 text\cf4 : \cf9 String\cf4 \
+        
+\f1\b \cf5 var
+\f0\b0 \cf4  \cf10 onSubmit\cf4 : (() -> \cf9 Void\cf4 )?\
+\
+        
+\f1\b \cf5 init
+\f0\b0 \cf4 (\cf10 text\cf4 : \cf9 Binding\cf4 <\cf9 String\cf4 >, \cf10 onSubmit\cf4 : (() -> \cf9 Void\cf4 )?) \{\
+            \cf14 _text\cf4  = text\
+            
+\f1\b \cf5 self
+\f0\b0 \cf4 .\cf14 onSubmit\cf4  = onSubmit\
+        \}\
+\
+        
+\f1\b \cf5 @objc
+\f0\b0 \cf4  
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 textChanged\cf4 (\cf10 _\cf4  sender: \cf8 NSSearchField\cf4 ) \{\
+            \cf14 text\cf4  = sender.\cf18 stringValue\cf4 \
+        \}\
+\
+        
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 controlTextDidEndEditing\cf4 (\cf10 _\cf4  obj: \cf9 Notification\cf4 ) \{\
+            \cf14 onSubmit\cf4 ?()\
+        \}\
+    \}\
+\}\
+
+\f1\b \cf5 extension
+\f0\b0 \cf4  \cf7 View\cf4  \{\
+    
+\f1\b \cf5 func
+\f0\b0 \cf4  \cf10 onKeyDown\cf4 (\cf10 _\cf4  handler: 
+\f1\b \cf5 @escaping
+\f0\b0 \cf4  (\cf8 NSEvent\cf4 ) -> \cf9 Void\cf4 ) -> 
+\f1\b \cf5 some
+\f0\b0 \cf4  \cf8 View\cf4  \{\
+        
+\f1\b \cf5 self
+\f0\b0 \cf4 .\cf15 background\cf4 (\cf13 KeyDownHandling\cf4 (\cf13 onKeyDown\cf4 : handler))\
+    \}\
+\}\
+}
