@@ -163,7 +163,7 @@ struct AppGridRepresentable: NSViewRepresentable {
         }
         
         func handleActivate(indexPath: IndexPath) {
-            guard let c = collectionView, indexPath.section < 2 else { return }
+            guard indexPath.section < 2 else { return }
             let app: AppIcon
             if indexPath.section == Section.mostUsed.rawValue {
                 let mostUsed = model.mostUsedApps()

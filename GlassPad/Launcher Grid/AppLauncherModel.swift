@@ -305,7 +305,7 @@ final class AppLauncherModel: ObservableObject {
     // MARK: - Launching apps
     func launch(app: AppIcon) {
         // Use NSWorkspace to launch; if fails, try opening bundle URL
-        if let bundleID = app.bundleIdentifier {
+        if app.bundleIdentifier != nil {
             let config = NSWorkspace.OpenConfiguration()
             NSWorkspace.shared.openApplication(at: app.bundleURL, configuration: config) { appHandle, error in
                 if let err = error {
