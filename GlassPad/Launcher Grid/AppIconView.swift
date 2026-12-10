@@ -10,7 +10,6 @@ import AppKit
 
 struct AppIconView: View {
     var app: AppIcon
-    @State private var isHovering = false
     
     var body: some View {
         VStack(spacing: 6) {
@@ -23,7 +22,7 @@ struct AppIconView: View {
                 } else {
                     ZStack {
                         RoundedRectangle(cornerRadius: 12)
-                            .fill(.ultraThinMaterial) // Tahoe
+                            .fill(.ultraThinMaterial)
                         Text(app.name.prefix(1))
                             .font(.headline)
                     }
@@ -31,7 +30,7 @@ struct AppIconView: View {
             }
             .frame(width: 64, height: 64)
             .cornerRadius(12)
-            .shadow(radius: isHovering ? 6 : 2)
+            .shadow(radius: 2)
             Text(app.name)
                 .font(.caption2)
                 .lineLimit(1)
@@ -40,11 +39,6 @@ struct AppIconView: View {
         .padding(6)
         .contentShape(Rectangle())
         .background(.clear)
-        .onHover { hover in
-            withAnimation(.easeInOut(duration: 0.14)) {
-                isHovering = hover
-            }
-        }
         .accessibilityElement()
         .accessibilityLabel(Text(app.name))
     }
