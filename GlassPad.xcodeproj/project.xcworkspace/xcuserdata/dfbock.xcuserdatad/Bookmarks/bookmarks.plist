@@ -66,16 +66,15 @@
 			<key>text-context</key>
 			<dict>
 				<key>focused</key>
-				<string>    func persistStore() {
+				<string>        try? data.write(to: persistenceURL, options: .atomic)
 </string>
 				<key>leading</key>
-				<string>    }
-    
+				<string>        let store = LauncherStore(apps: apps, mostUsedIDs: mostUsedIDs)
+        guard let data = try? JSONEncoder().encode(store) else { return }
 </string>
 				<key>trailing</key>
-				<string>        let store = LauncherStore(apps: apps, mostUsedIDs: mostUsedIDs, version: 1)
-        DispatchQueue.global(qos: .utility).async {
-            if let data = try? JSONEncoder().encode(store) {
+				<string>    }
+}
 </string>
 			</dict>
 			<key>type</key>
@@ -111,30 +110,30 @@
 			<key>text-context</key>
 			<dict>
 				<key>focused</key>
-				<string>// Move a most-used app ID to a specific index within mostUsedIDs.
-    // Keeps reordering logic inside the model so callers don't need direct mutation access.
-    func moveMostUsed(_ id: UUID, to newIndex: Int) {
-        guard let current = mostUsedIDs.firstIndex(of: id) else {
-            // If the item isn't present, ensure it exists (optional: add it)
-            mostUsedIDs.append(id)
-            persistStore()
-            return
+				<string>                guard visited.insert(key).inserted else { continue }
+                    let name = bundle.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? bundle.object(forInfoDictionaryKey: "CFBundleName") as? String ?? url.deletingPathExtension().lastPathComponent
+                    found.append(AppIcon(name: name, bundleIdentifier: bundle.bundleIdentifier, bundleURL: url))
+                }
+            }
+            await self?.merge(found, preservingOrder: priorOrder)
         }
-        // Remove from current position
-        mostUsedIDs.remove(at: current)
-        // Clamp insert index within bounds
-        let insertAt = min(max(0, newIndex), mostUsedIDs.count)
-        mostUsedIDs.insert(id, at: insertAt)
-        persistStore()
-    }</string>
+    }
+
+    private func merge(_ discovered: [AppIcon], preservingOrder order: [UUID]) {
+        let old = Dictionary(apps.map { ($0.bundleURL.standardizedFileURL.path, $0) }, uniquingKeysWith: { first, _ in first })
+        apps = discovered.map { candidate in
+            guard let saved = old[candidate.bundleURL.standardizedFileURL.path] else { return candidate }
+            var result = candidate
+            result.id = saved.id
+     </string>
 				<key>leading</key>
-				<string>    }
-    
+				<string>                          (bundle.object(forInfoDictionaryKey: "LSBackgroundOnly") as? Bool) != true else { continue }
+                    let key = bundle.bundleIdentifier ?? url.standardizedFileURL.path
     </string>
 				<key>trailing</key>
-				<string>
-    
-    func mostUsedApps(forVisible: Bool = true) -&gt; [AppIcon] {
+				<string>       result.isHidden = saved.isHidden
+            return result
+        }.sorted { lhs, rhs in
 </string>
 			</dict>
 			<key>type</key>

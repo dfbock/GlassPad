@@ -3,6 +3,8 @@ import Combine
 import SwiftUI
 import ApplicationServices
 
+enum LauncherSection { case mostUsed, main }
+
 struct AppIcon: Identifiable, Codable, Equatable {
     var id: UUID
     var name: String
@@ -33,12 +35,15 @@ final class AppLauncherModel: ObservableObject {
     @Published var searchUserApplications = true
     @Published private(set) var selectedAppID: UUID?
     @Published private(set) var hasAccessibilityPermission = AXIsProcessTrusted()
+    @Published private(set) var shortcutKeyCode: UInt16 = UserDefaults.standard.object(forKey: "shortcutKeyCode") as? UInt16 ?? 37
+    @Published private(set) var shortcutModifiersRaw: UInt = UserDefaults.standard.object(forKey: "shortcutModifiersRaw") as? UInt ?? NSEvent.ModifierFlags.option.rawValue
 
     let mostUsedCapacity = 7
     private let persistenceURL: URL
     private var refreshTimer: Timer?
     private var globalMonitor: Any?
     private var localMonitor: Any?
+    private var permissionTimer: Timer?
 
     var visibleApps: [AppIcon] {
         let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -62,6 +67,7 @@ final class AppLauncherModel: ObservableObject {
         refresh()
         refreshTimer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in Task { @MainActor in self?.refresh() } }
         installShortcutMonitor()
+        permissionTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in Task { @MainActor in self?.refreshAccessibilityPermission() } }
     }
 
     deinit {
@@ -71,6 +77,7 @@ final class AppLauncherModel: ObservableObject {
 
     func refresh() {
         let includeUser = searchUserApplications
+        let priorOrder = apps.map(\.id)
         Task.detached(priority: .utility) { [weak self] in
             let roots = [URL(fileURLWithPath: "/Applications"), URL(fileURLWithPath: "/System/Applications")] + (includeUser ? [FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications")] : [])
             var found: [AppIcon] = []
@@ -89,11 +96,11 @@ final class AppLauncherModel: ObservableObject {
                     found.append(AppIcon(name: name, bundleIdentifier: bundle.bundleIdentifier, bundleURL: url))
                 }
             }
-            await self?.merge(found)
+            await self?.merge(found, preservingOrder: priorOrder)
         }
     }
 
-    private func merge(_ discovered: [AppIcon]) {
+    private func merge(_ discovered: [AppIcon], preservingOrder order: [UUID]) {
         let old = Dictionary(apps.map { ($0.bundleURL.standardizedFileURL.path, $0) }, uniquingKeysWith: { first, _ in first })
         apps = discovered.map { candidate in
             guard let saved = old[candidate.bundleURL.standardizedFileURL.path] else { return candidate }
@@ -102,8 +109,8 @@ final class AppLauncherModel: ObservableObject {
             result.isHidden = saved.isHidden
             return result
         }.sorted { lhs, rhs in
-            let li = apps.firstIndex { $0.id == lhs.id }
-            let ri = apps.firstIndex { $0.id == rhs.id }
+            let li = order.firstIndex(of: lhs.id)
+            let ri = order.firstIndex(of: rhs.id)
             if let li, let ri { return li < ri }
             if li != nil { return true }
             if ri != nil { return false }
@@ -122,6 +129,17 @@ final class AppLauncherModel: ObservableObject {
     }
 
     func removeFromMostUsed(_ id: UUID) { mostUsedIDs.removeAll { $0 == id }; persist() }
+
+    func section(for appID: UUID) -> LauncherSection { mostUsedIDs.contains(appID) ? .mostUsed : .main }
+
+    func updateShortcut(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) {
+        shortcutKeyCode = keyCode
+        shortcutModifiersRaw = modifiers.intersection(.deviceIndependentFlagsMask).rawValue
+        UserDefaults.standard.set(Int(keyCode), forKey: "shortcutKeyCode")
+        UserDefaults.standard.set(Int(shortcutModifiersRaw), forKey: "shortcutModifiersRaw")
+    }
+
+    func refreshAccessibilityPermission() { hasAccessibilityPermission = AXIsProcessTrusted() }
 
     func move(sourceID: UUID, before destinationID: UUID, inMostUsed: Bool) {
         if inMostUsed {
@@ -178,11 +196,11 @@ final class AppLauncherModel: ObservableObject {
 
     private func installShortcutMonitor() {
         globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            guard event.keyCode == 37, event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .option else { return }
+            guard let self, event.keyCode == self.shortcutKeyCode, event.modifierFlags.intersection(.deviceIndependentFlagsMask).rawValue == self.shortcutModifiersRaw else { return }
             Task { @MainActor in self?.showLauncher() }
         }
         localMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            guard event.keyCode == 37, event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .option else { return event }
+            guard let self, event.keyCode == self.shortcutKeyCode, event.modifierFlags.intersection(.deviceIndependentFlagsMask).rawValue == self.shortcutModifiersRaw else { return event }
             Task { @MainActor in self?.showLauncher() }
             return nil
         }
