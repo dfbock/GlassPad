@@ -117,7 +117,7 @@ private struct ShortcutRecorder: View {
                 guard let character = press.characters.lowercased().first,
                       let keyCode = Self.keyCode(for: character),
                       !press.modifiers.intersection([.command, .option, .control, .shift]).isEmpty else { return .handled }
-                let modifiers = NSEvent.ModifierFlags(rawValue: UInt(UInt(press.modifiers.raw)Value))
+                let modifiers = NSEvent.ModifierFlags(rawValue: UInt(press.modifiers.rawValue),)
                 model.updateShortcut(keyCode: keyCode, modifiers: modifiers)
                 state.recording = false
                 return .handled

@@ -197,11 +197,11 @@ final class AppLauncherModel: ObservableObject {
     private func installShortcutMonitor() {
         globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self, event.keyCode == self.shortcutKeyCode, event.modifierFlags.intersection(.deviceIndependentFlagsMask).rawValue == self.shortcutModifiersRaw else { return }
-            Task { @MainActor in self?.showLauncher() }
+            Task { @MainActor in self.showLauncher() }
         }
         localMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self, event.keyCode == self.shortcutKeyCode, event.modifierFlags.intersection(.deviceIndependentFlagsMask).rawValue == self.shortcutModifiersRaw else { return event }
-            Task { @MainActor in self?.showLauncher() }
+            Task { @MainActor in self.showLauncher() }
             return nil
         }
     }
