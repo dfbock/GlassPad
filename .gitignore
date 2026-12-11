@@ -1,0 +1,23 @@
+# Xcode user-specific workspace state
+**/xcuserdata/
+*.xcuserstate
+
+# Xcode build products and caches
+DerivedData/
+build/
+*.ipa
+*.dSYM
+
+# macOS metadata
+.DS_Store
+
+# Swift Package Manager build artifacts
+.build/
+.swiftpm/
+
+# Editor and local environment files
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
