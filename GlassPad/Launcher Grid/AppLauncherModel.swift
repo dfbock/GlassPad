@@ -3,7 +3,19 @@ import Combine
 import SwiftUI
 import ApplicationServices
 
-enum LauncherSection { case mostUsed, main }
+enum LauncherGrid {
+    static let columns = 7
+    static let rows = 5
+    static let capacity = columns * rows
+
+    static func pageCount(for count: Int) -> Int {
+        (count + capacity - 1) / capacity
+    }
+
+    static func page<T>(_ number: Int, in items: [T]) -> ArraySlice<T> {
+        items.dropFirst(number * capacity).prefix(capacity)
+    }
+}
 
 struct AppIcon: Identifiable, Codable, Equatable {
     var id: UUID
@@ -31,7 +43,10 @@ private struct LauncherStore: Codable {
 final class AppLauncherModel: ObservableObject {
     @Published private(set) var apps: [AppIcon] = []
     @Published private(set) var mostUsedIDs: [UUID] = []
-    @Published var searchQuery = ""
+    weak var panel: LauncherPanel?
+    @Published var searchQuery = "" {
+        didSet { resetSelection() }
+    }
     @Published var searchUserApplications = true
     @Published private(set) var selectedAppID: UUID?
     @Published private(set) var hasAccessibilityPermission = AXIsProcessTrusted()
@@ -118,19 +133,23 @@ final class AppLauncherModel: ObservableObject {
         }
         let ids = Set(apps.map(\.id))
         mostUsedIDs = mostUsedIDs.filter { ids.contains($0) }
+        if !visibleApps.contains(where: { $0.id == selectedAppID }) { resetSelection() }
         persist()
     }
 
     func setHidden(_ id: UUID, hidden: Bool) {
         guard let i = apps.firstIndex(where: { $0.id == id }) else { return }
+        let previousIndex = visibleApps.firstIndex { $0.id == selectedAppID } ?? 0
         apps[i].isHidden = hidden
+        if hidden && selectedAppID == id {
+            let remaining = visibleApps
+            selectedAppID = remaining.isEmpty ? nil : remaining[min(previousIndex, remaining.count - 1)].id
+        }
         if hidden { mostUsedIDs.removeAll { $0 == id } }
         persist()
     }
 
     func removeFromMostUsed(_ id: UUID) { mostUsedIDs.removeAll { $0 == id }; persist() }
-
-    func section(for appID: UUID) -> LauncherSection { mostUsedIDs.contains(appID) ? .mostUsed : .main }
 
     func updateShortcut(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) {
         shortcutKeyCode = keyCode
@@ -155,14 +174,24 @@ final class AppLauncherModel: ObservableObject {
         persist()
     }
 
-    func select(_ app: AppIcon, at index: Int) { selectedAppID = app.id }
-    func resetSelection() { selectedAppID = visibleApps.first?.id }
+    private func resetSelection() { selectedAppID = visibleApps.first?.id }
+
+    func currentPage(in items: [AppIcon]) -> Int {
+        (items.firstIndex { $0.id == selectedAppID } ?? 0) / LauncherGrid.capacity
+    }
+
+    func changePage(by offset: Int) {
+        let items = visibleApps
+        let page = currentPage(in: items) + offset
+        guard (0..<LauncherGrid.pageCount(for: items.count)).contains(page) else { return }
+        selectedAppID = items[page * LauncherGrid.capacity].id
+    }
 
     func moveSelection(_ direction: MoveCommandDirection) {
         let items = visibleApps
         guard !items.isEmpty else { return }
         let current = items.firstIndex { $0.id == selectedAppID } ?? 0
-        let columns = max(1, Int((NSScreen.main?.visibleFrame.width ?? 900) / 120))
+        let columns = LauncherGrid.columns
         let next: Int
         switch direction {
         case .left: next = max(0, current - 1)
@@ -174,7 +203,7 @@ final class AppLauncherModel: ObservableObject {
         selectedAppID = items[next].id
     }
 
-    func launchSelected() { if let app = visibleApps.first(where: { $0.id == selectedAppID }) { launch(app) } }
+    func launchSelected() { if let app = visibleApps.first(where: { $0.id == selectedAppID }) ?? visibleApps.first { launch(app) } }
 
     func launch(_ app: AppIcon) {
         let configuration = NSWorkspace.OpenConfiguration()
@@ -191,17 +220,25 @@ final class AppLauncherModel: ObservableObject {
         persist()
     }
 
-    func showLauncher() { NSApp.activate(ignoringOtherApps: true); NSApp.windows.first?.makeKeyAndOrderFront(nil) }
-    func hideLauncher() { NSApp.windows.first?.orderOut(nil) }
+    func showLauncher() {
+        searchQuery = ""
+        panel?.present()
+    }
+
+    func hideLauncher() { panel?.orderOut(nil) }
+
+    private func toggleLauncher() {
+        if panel?.isVisible == true { hideLauncher() } else { showLauncher() }
+    }
 
     private func installShortcutMonitor() {
         globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self, event.keyCode == self.shortcutKeyCode, event.modifierFlags.intersection(.deviceIndependentFlagsMask).rawValue == self.shortcutModifiersRaw else { return }
-            Task { @MainActor in self.showLauncher() }
+            if !event.isARepeat { Task { @MainActor in self.toggleLauncher() } }
         }
         localMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self, event.keyCode == self.shortcutKeyCode, event.modifierFlags.intersection(.deviceIndependentFlagsMask).rawValue == self.shortcutModifiersRaw else { return event }
-            Task { @MainActor in self.showLauncher() }
+            if !event.isARepeat { Task { @MainActor in self.toggleLauncher() } }
             return nil
         }
     }

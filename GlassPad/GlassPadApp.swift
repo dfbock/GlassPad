@@ -2,15 +2,10 @@ import SwiftUI
 
 @main
 struct GlassPadApp: App {
-    @StateObject private var model = AppLauncherModel()
+    @NSApplicationDelegateAdaptor(LauncherDelegate.self) private var delegate
+    private var model: AppLauncherModel { delegate.model }
 
     var body: some Scene {
-        WindowGroup("GlassPad") {
-            ContentView(model: model)
-                .frame(minWidth: 720, minHeight: 540)
-        }
-        .windowStyle(.hiddenTitleBar)
-
         MenuBarExtra("GlassPad", systemImage: "square.grid.3x3.fill") {
             Button("Show GlassPad") { model.showLauncher() }
             Button("Refresh Apps") { model.refresh() }

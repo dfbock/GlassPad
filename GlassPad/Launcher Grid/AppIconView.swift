@@ -9,7 +9,8 @@ import SwiftUI
 import AppKit
 
 struct AppIconView: View {
-    var app: AppIcon
+    let app: AppIcon
+    let iconSize: CGFloat
     
     var body: some View {
         VStack(spacing: 6) {
@@ -28,15 +29,14 @@ struct AppIconView: View {
                     }
                 }
             }
-            .frame(width: 64, height: 64)
-            .cornerRadius(12)
+            .frame(width: iconSize, height: iconSize)
             .shadow(radius: 2)
             Text(app.name)
-                .font(.caption2)
+                .font(.system(size: iconSize < 80 ? 12 : 14, weight: .medium))
                 .lineLimit(1)
-                .frame(maxWidth: 72)
+                .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
         }
-        .padding(6)
+        .padding(4)
         .contentShape(Rectangle())
         .background(.clear)
         .accessibilityElement()

@@ -1,20 +1,30 @@
 {
+  "color-space-for-untagged-svg-colors" : "display-p3",
   "fill" : {
-    "solid" : "srgb:0.00000,0.47843,1.00000,0.00000"
+    "linear-gradient" : [
+      "display-p3:0.42749,0.70605,0.80371,1.00000",
+      "display-p3:0.27441,0.47070,0.70264,1.00000"
+    ]
   },
   "groups" : [
     {
       "layers" : [
         {
           "blend-mode" : "normal",
+          "fill" : {
+            "linear-gradient" : [
+              "display-p3:0.99609,0.99609,0.96875,1.00000",
+              "display-p3:0.61035,0.66846,0.82031,1.00000"
+            ]
+          },
           "glass" : true,
-          "image-name" : "GlassPadicon.svg",
-          "name" : "GlassPadicon",
+          "image-name" : "rocket.svg",
+          "name" : "rocket",
           "position" : {
-            "scale" : 1,
+            "scale" : 0.7,
             "translation-in-points" : [
-              0,
-              0
+              -23,
+              26
             ]
           }
         }

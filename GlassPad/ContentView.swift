@@ -1,78 +1,101 @@
 import SwiftUI
 import AppKit
+import Combine
 
 struct ContentView: View {
     @ObservedObject var model: AppLauncherModel
     @FocusState private var searchFocused: Bool
-
-    private let columns = [GridItem(.adaptive(minimum: 90, maximum: 120), spacing: 20)]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(spacing: 14) {
-            HStack {
-                TextField("Search Apps", text: $model.searchQuery)
-                    .textFieldStyle(.roundedBorder)
-                    .frame(maxWidth: 420)
-                    .focused($searchFocused)
-                    .onChange(of: model.searchQuery) { _, _ in model.resetSelection() }
-                Button { model.refresh() } label: { Label("Refresh", systemImage: "arrow.clockwise") }
-                SettingsLink { Image(systemName: "gearshape") }
-                    .help("Settings")
-            }
-            .padding(.top, 16)
-
-            if !model.mostUsedApps.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Most Used").font(.headline)
-                    appGrid(model.mostUsedApps, section: .mostUsed)
-                }
-            }
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text(model.searchQuery.isEmpty ? "All Apps" : "Search Results")
-                    .font(.headline)
-                if model.visibleApps.isEmpty {
+        let apps = model.visibleApps
+        let page = model.currentPage(in: apps)
+        let count = LauncherGrid.pageCount(for: apps.count)
+        VStack(spacing: 12) {
+            searchBar
+            GeometryReader { geometry in
+                let width = geometry.size.width / CGFloat(LauncherGrid.columns)
+                let height = geometry.size.height / CGFloat(LauncherGrid.rows)
+                let size = max(24, min(128, width * 0.76, height - 36))
+                if apps.isEmpty {
                     ContentUnavailableView("No Apps Found", systemImage: "magnifyingglass")
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    appGrid(model.visibleApps, section: .main)
+                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(width), spacing: 0),
+                                             count: LauncherGrid.columns), spacing: 0) {
+                        ForEach(LauncherGrid.page(page, in: apps)) { app in
+                            tile(app, size: size)
+                                .frame(width: width, height: height)
+                        }
+                    }
+                    .id(page)
+                    .transition(.opacity)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: page)
+            HStack(spacing: 0) {
+                if count > 1 {
+                    ForEach(0..<count, id: \.self) { index in
+                        Button { model.changePage(by: index - page) } label: {
+                            Circle().fill(.white.opacity(index == page ? 1 : 0.4))
+                                .frame(width: 7, height: 7)
+                                .frame(width: 22, height: 24)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Page \(index + 1) of \(count)")
+                        .accessibilityAddTraits(index == page ? .isSelected : [])
+                    }
+                }
+            }
+            .frame(height: 24)
         }
-        .padding(.horizontal, 20)
-        .background(.ultraThinMaterial)
+        .frame(maxWidth: 1540)
+        .padding(.horizontal, 48)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+        .preferredColorScheme(.dark)
         .onAppear { searchFocused = true }
-        .onMoveCommand { direction in model.moveSelection(direction) }
-        .onKeyPress(.return) { model.launchSelected(); return .handled }
-        .onKeyPress(.escape) { if model.searchQuery.isEmpty { model.hideLauncher() } else { model.searchQuery = "" }; return .handled }
     }
 
-    private func appGrid(_ apps: [AppIcon], section: LauncherSection) -> some View {
-        LazyVGrid(columns: columns, spacing: 12) {
-            ForEach(Array(apps.enumerated()), id: \.element.id) { index, app in
-                Button { model.launch(app) } label: {
-                    AppIconView(app: app)
-                        .frame(maxWidth: .infinity)
-                        .padding(8)
-                        .background(model.selectedAppID == app.id ? Color.accentColor.opacity(0.2) : .clear, in: RoundedRectangle(cornerRadius: 14))
+    private var searchBar: some View {
+        HStack(spacing: 7) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            TextField("Search", text: $model.searchQuery)
+                .textFieldStyle(.plain)
+                .focused($searchFocused)
+                .accessibilityIdentifier("launcher-search")
+            if !model.searchQuery.isEmpty {
+                Button { model.searchQuery = ""; searchFocused = true } label: {
+                    Image(systemName: "xmark.circle.fill")
                 }
                 .buttonStyle(.plain)
-                .accessibilityIdentifier("app-\(app.bundleIdentifier ?? app.name)")
-                .contextMenu {
-                    Button(app.isHidden ? "Unhide App" : "Hide App") { model.setHidden(app.id, hidden: !app.isHidden) }
-                    if section == .mostUsed { Button("Remove from Most Used") { model.removeFromMostUsed(app.id) } }
-                }
-                .draggable(app.id.uuidString)
-                .dropDestination(for: String.self) { values, _ in
-                    guard let raw = values.first, let source = UUID(uuidString: raw) else { return false }
-                    model.move(sourceID: source, before: app.id, inMostUsed: section == .mostUsed)
-                    return true
-                }
-                .onHover { hovering in if hovering { model.select(app, at: index) } }
+                .accessibilityLabel("Clear search")
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 13)
+        .frame(width: 240, height: 32)
+        .glassEffect(.regular.interactive(), in: Capsule())
+    }
+
+    private func tile(_ app: AppIcon, size: CGFloat) -> some View {
+        Button { model.launch(app) } label: {
+            AppIconView(app: app, iconSize: size)
+                .background(.white.opacity(model.selectedAppID == app.id ? 0.16 : 0),
+                            in: RoundedRectangle(cornerRadius: 16))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("app-\(app.bundleIdentifier ?? app.name)")
+        .contextMenu {
+            Button("Hide App") { model.setHidden(app.id, hidden: true) }
+        }
+        .draggable(app.id.uuidString)
+        .dropDestination(for: String.self) { values, _ in
+            guard let raw = values.first, let source = UUID(uuidString: raw) else { return false }
+            model.move(sourceID: source, before: app.id, inMostUsed: false)
+            return true
+        }
     }
 }
 
@@ -117,7 +140,7 @@ private struct ShortcutRecorder: View {
                 guard let character = press.characters.lowercased().first,
                       let keyCode = Self.keyCode(for: character),
                       !press.modifiers.intersection([.command, .option, .control, .shift]).isEmpty else { return .handled }
-                let modifiers = NSEvent.ModifierFlags(rawValue: UInt(press.modifiers.rawValue),)
+                let modifiers = NSEvent.ModifierFlags(rawValue: UInt(press.modifiers.rawValue))
                 model.updateShortcut(keyCode: keyCode, modifiers: modifiers)
                 state.recording = false
                 return .handled
